@@ -232,6 +232,28 @@ footer #admset{text-decoration:none;font-weight:700;color:var(--red)}
 footer #aiset{text-decoration:none;font-weight:700;color:var(--red)}
 .aib{background:var(--paper);border-radius:8px;padding:6px 10px;font-size:15px}
 [hidden]{display:none!important}
+.propt{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0}.propt select{width:auto}
+#prlist{border:1.5px solid var(--line);border-radius:12px;max-height:38vh;overflow:auto}
+#prlist label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}#prlist label:last-child{border-bottom:0}
+#prlist input{flex:none;width:20px;height:20px;margin:2px 0 0}#prlist small{display:block;color:var(--mute)}#prlist span{min-width:0;overflow-wrap:anywhere}
+@media print{
+@page{size:A4;margin:13mm 12mm}
+body.printing>*:not(#prt){display:none!important}
+html:has(body.printing){color-scheme:light;background:#fff}
+body.printing{display:block!important;overflow:visible!important;height:auto!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;color:#000}
+body.printing #prt{display:block!important}
+}
+#prt{color:#000;line-height:1.55}
+#prt .ph{border-bottom:1.5pt solid #000;padding-bottom:5pt;margin-bottom:10pt;display:flex;justify-content:space-between;align-items:flex-end;gap:12pt}
+#prt .ph h1{font-size:1.45em;margin:0;color:#000}#prt .ph span{white-space:nowrap}
+#prt .c2{columns:2;column-gap:9mm;column-rule:.5pt solid #999}
+#prt .pq{break-inside:avoid;margin:0 0 15pt}#prt .pq h2{font-size:1em;font-weight:700;margin:0 0 4pt;color:#000;break-after:avoid;word-break:keep-all}
+#prt .pq h2 small{font-weight:400;color:#444}
+#prt .pp2{border:.75pt solid #000;padding:6pt 8pt;margin:0 0 5pt;white-space:pre-wrap;overflow-wrap:anywhere;font-family:"Noto Serif",Georgia,"Times New Roman",serif}
+#prt mark{background:#ddd;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#prt .po{margin:0}#prt .po span{display:block;padding-left:1.3em;text-indent:-1.3em;overflow-wrap:anywhere}#prt .po.sh span{display:inline-block;margin-right:14pt}
+#prt .pw{margin:8pt 0 0}#prt .pa{break-before:page}#prt .pa.first{break-before:auto}
+#prt .ak{break-inside:avoid;margin:0 0 7pt;overflow-wrap:anywhere}
 .sabs{display:grid;gap:8px}.sabs .sw{display:flex;gap:10px;align-items:center}.sabs .sw b{flex:none;width:44px;font-size:14px;color:var(--red)}.sabs .sw input{flex:1}.mhint{font-weight:800;color:var(--red);margin:0 0 8px}
 </style></head><body>
 <div class="demo" id="demo" hidden>미리보기 화면입니다 — 여기서 입력한 내용은 저장되지 않습니다. 예시 문제는 지어낸 것입니다.</div>
@@ -256,7 +278,7 @@ footer #aiset{text-decoration:none;font-weight:700;color:var(--red)}
 
 <section id="p-board" hidden>
 <div class="bar"><select id="bdg" aria-label="학년"></select><select id="bdc" aria-label="반"></select><select id="bdgrp" aria-label="정렬 방식"><option value="">한 판에 모두</option><option value="tag">단원별 칸</option><option value="cls">반별 칸</option></select><select id="bdsort" aria-label="순서"><option value="new">최신순</option><option value="old">오래된 순</option><option value="hi">별점 높은 순</option><option value="lo">별점 낮은 순</option><option value="fb">피드백 많은 순</option><option value="rc">평가 많은 순</option><option value="n">풀이 많은 순</option></select><input class="search" id="bdfind" type="search" placeholder="검색"></div>
-<div class="bar"><span class="hint" style="flex:1" id="bdcount"></span><label class="tog" id="bdansw" hidden><input type="checkbox" id="bdans">정답·해설 보기</label><button class="mini" id="bdfull">크게 보기</button></div>
+<div class="bar" style="flex-wrap:wrap"><span class="hint" style="flex:1 1 220px" id="bdcount"></span><label class="tog" id="bdansw" hidden><input type="checkbox" id="bdans">정답·해설 보기</label><button class="mini" id="bdprint" hidden>🖨 문제 인쇄</button><button class="mini" id="bdfull">크게 보기</button></div>
 <div id="board"></div></section>
 
 <section id="p-make" hidden><div class="mkwrap"><div class="form">
@@ -300,6 +322,13 @@ footer #aiset{text-decoration:none;font-weight:700;color:var(--red)}
 </main>
 <footer><span>made by Mr.KANG</span><span><button id="qrbtn">📱 접속 QR</button> <button id="admset" hidden>👤 관리자 계정</button> <button id="aiset" hidden>🤖 AI 채점</button> <button id="tlink" hidden>🔗 선생님 링크</button> <button id="tbtn">선생님 모드</button><span class="tf" id="tform" hidden><input id="tpw" type="password" placeholder="비밀번호"><button class="mini" id="tgo">확인</button></span></span></footer>
 <div class="qrfull" id="qrfull" hidden><div><svg role="img" aria-label="접속 QR 코드" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="qrsvg"><path fill="#fff" d="M0 0h37v37h-37z"/><path stroke="#1c1a1c" d="M2 2.5h7m9 0h1m2 0h3m1 0h1m2 0h7m-33 1h1m5 0h1m2 0h1m2 0h1m2 0h1m4 0h1m5 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h3m3 0h3m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h1m1 0h1m1 0h2m1 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m1 0h3m2 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h1m6 0h2m1 0h3m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m1 0h1m3 0h1m4 0h1m-22 1h1m1 0h5m5 0h3m1 0h2m4 0h3m1 0h5m-31 1h3m2 0h1m3 0h2m1 0h3m1 0h2m1 0h1m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h1m3 0h1m1 0h4m3 0h4m1 0h1m1 0h2m6 0h1m1 0h2m-31 1h2m2 0h1m4 0h1m2 0h1m1 0h1m3 0h1m1 0h3m1 0h1m2 0h3m1 0h1m-33 1h3m3 0h1m2 0h2m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h2m1 0h3m1 0h2m-33 1h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h2m2 0h2m1 0h1m4 0h2m-33 1h3m1 0h1m1 0h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h1m3 0h8m-32 1h2m1 0h2m2 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h8m1 0h2m-28 1h1m1 0h3m2 0h3m2 0h1m1 0h1m4 0h1m2 0h1m1 0h2m3 0h1m-31 1h1m1 0h1m2 0h1m2 0h3m3 0h6m1 0h1m1 0h3m1 0h2m1 0h1m-33 1h1m3 0h3m2 0h1m1 0h2m1 0h5m3 0h1m2 0h4m1 0h1m-31 1h3m1 0h1m3 0h1m2 0h3m2 0h1m1 0h1m1 0h3m1 0h2m1 0h4m1 0h1m-33 1h2m2 0h3m1 0h2m5 0h1m1 0h2m3 0h2m1 0h1m2 0h2m-30 1h3m2 0h1m4 0h1m3 0h3m1 0h4m1 0h1m2 0h1m2 0h1m2 0h1m-33 1h1m1 0h1m1 0h1m1 0h2m1 0h2m2 0h2m5 0h3m5 0h2m1 0h1m-32 1h1m1 0h3m3 0h2m2 0h1m1 0h1m1 0h1m2 0h4m1 0h3m3 0h1m-31 1h1m2 0h2m1 0h2m1 0h2m6 0h1m4 0h1m1 0h5m3 0h1m-25 1h1m5 0h1m1 0h9m3 0h1m1 0h1m1 0h1m-33 1h7m8 0h1m1 0h1m2 0h2m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m2 0h2m1 0h1m2 0h1m1 0h4m3 0h4m-32 1h1m1 0h3m1 0h1m1 0h1m1 0h5m3 0h3m3 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h3m1 0h4m2 0h4m1 0h1m1 0h1m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m1 0h2m1 0h1m5 0h2m1 0h1m-30 1h1m5 0h1m5 0h2m1 0h1m3 0h3m3 0h2m1 0h3m-31 1h7m1 0h2m2 0h1m1 0h2m1 0h3m2 0h4m1 0h1m2 0h2"/></svg><p>📱 카메라로 찍어서 접속하세요</p><button class="btn alt" id="qrclose">닫기</button></div></div>
+<div class="sheetbg" id="prn" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="문제 인쇄"><button class="x" data-pr="close" aria-label="닫기">×</button>
+<h2 style="margin:0 0 4px">🖨 문제 인쇄</h2><p class="hint" style="margin:0 0 12px">모아보기에서 고른 학년·반·검색·순서대로 나와요. 오류 신고가 남은 문제는 체크를 빼 두었어요.</p>
+<label class="l" for="prtitle">제목</label><input id="prtitle" maxlength="60">
+<div class="propt"><label>배치 <select id="prcol"><option value="2">2단</option><option value="1">1단</option></select></label><label>정답·해설 <select id="prans"><option value="both">문제지 뒤에 따로</option><option value="none">넣지 않기</option><option value="only">정답·해설지만</option></select></label><label>글자 <select id="prfs"><option value="9.5">작게</option><option value="10.5" selected>보통</option><option value="12">크게</option></select></label><label class="tog"><input type="checkbox" id="prname">출제자 이름 넣기</label></div>
+<div class="propt"><button class="mini" data-pr="all">전체 선택</button><button class="mini" data-pr="off">모두 해제</button><button class="mini" data-pr="top10">별점 상위 10개</button><button class="mini" data-pr="top20">별점 상위 20개</button><b id="prcnt" style="margin-left:auto"></b></div>
+<div id="prlist"></div><button class="btn" data-pr="go" id="prgo" style="margin-top:12px;width:100%">인쇄하기</button></div></div>
+<div id="prt" hidden></div>
 <div class="sheetbg" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" id="close" aria-label="닫기">×</button><div class="fbar"><button class="mini" id="bigbtn">⛶ 화면 가득</button><button class="mini fz" data-bq="-1" aria-label="글자 작게">A−</button><button class="mini fz" data-bq="1" aria-label="글자 크게">A+</button></div><div id="sv"></div></div></div>
 <script>
 {
@@ -531,16 +560,55 @@ function renderBoard(){
   selFill('#bdg',[...new Set(S.qs.map(q=>q.g))].sort(numSort),'전체 학년','학년');S.bdg=$('#bdg').value;
   if(!S.teacher&&S.user){S.bdg=String(S.user.g);$('#bdg').hidden=true}else $('#bdg').hidden=false;
   selFill('#bdc',[...new Set(S.qs.filter(q=>!S.bdg||q.g===S.bdg).map(q=>q.cls))].sort(numSort),'전체 반','반');S.bdc=$('#bdc').value;
-  $('#bdansw').hidden=!S.teacher;
+  $('#bdansw').hidden=!S.teacher;$('#bdprint').hidden=!S.teacher;
   const f=S.bdf.toLowerCase();
   const L=bdSort(S.qs.filter(q=>(!S.bdg||q.g===S.bdg)&&(!S.bdc||q.cls===S.bdc)&&(!f||((q.qno?q.qno+'번 ':'')+q.stem+' '+plain(q.passage)+' '+q.tag+(S.teacher?' '+q.name:'')+' '+q.opts.join(' ')).toLowerCase().includes(f))));
-  $('#bdcount').textContent=`문제 ${L.length}개 · 카드를 누르면 바로 풀 수 있어요`;
+  S.bdL=L;$('#bdcount').textContent=`문제 ${L.length}개 · 카드를 누르면 바로 풀 수 있어요`;
   if(!L.length){$('#board').innerHTML='<p class="empty">아직 모아 볼 문제가 없어요.</p>';return}
   if(!S.grp){$('#board').innerHTML=`<div class="wall">${L.map(pcard).join('')}</div>`;return}
   const G={};L.forEach(q=>{const k=S.grp==='tag'?(q.tag||'기타'):q.g+'학년 '+q.cls+'반';(G[k]=G[k]||[]).push(q)});
   const keys=Object.keys(G).sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));
   $('#board').innerHTML=`<div class="lanes${S.grp==='cls'?' fit':''}">${keys.map(k=>`<section class="lane"><h3>${esc(k)}<small>${G[k].length}개</small></h3>${G[k].map(pcard).join('')}</section>`).join('')}</div>`;
 }
+
+/* ===== 문제 인쇄 (선생님) ===== */
+const prSel=()=>{const ids=new Set([...document.querySelectorAll('#prlist input:checked')].map(i=>i.value));return (S.prL||[]).filter(q=>ids.has(q.id))};
+function prCount(){const n=prSel().length;$('#prcnt').textContent=n+'문제 선택';$('#prgo').disabled=!n}
+function openPrint(){
+  if(!S.teacher)return;
+  S.prL=(S.bdL||[]).filter(q=>!q.hidden);if(!S.prL.length){toast('인쇄할 문제가 없어요.',true);return}
+  $('#prtitle').value=(S.bdg?S.bdg+'학년 ':'')+(S.bdc?S.bdc+'반 ':'')+'WeQuiz 문제지';
+  $('#prlist').innerHTML=S.prL.map(q=>`<label><input type="checkbox" value="${esc(q.id)}"${q.reports>0?'':' checked'}><span>${esc(q.stem)}<small>${qn(q)} · ${esc(q.name)} · ${esc(q.tag||'기타')}${q.rc?` · ★ ${Number(q.rt).toFixed(1)} (${Number(q.rc)}명)`:''}${q.reports>0?' · 🚨 신고 '+Number(q.reports)+'건':''}</small></span></label>`).join('');
+  prCount();$('#prn').hidden=false;document.body.classList.add('lock');
+}
+function closePrint(){$('#prn').hidden=true;document.body.classList.remove('lock','printing');if(S.prT){document.title=S.prT;S.prT=''}}
+function buildPrint(L){
+  const nm=$('#prname').checked,mode=$('#prans').value,ti=esc($('#prtitle').value.trim()||'WeQuiz 문제지'),c2=$('#prcol').value==='2'?' c2':'';
+  const by=q=>nm?` <small>[출제 ${mk({g:q.g,c:q.cls,no:q.no,name:q.name})}]</small>`:'';
+  let h='';
+  if(mode!=='only')h+=`<div class="ph"><h1>${ti}</h1><span>(&nbsp;&nbsp;&nbsp;)학년 (&nbsp;&nbsp;&nbsp;)반 (&nbsp;&nbsp;&nbsp;)번 이름: ______________</span></div><div class="${c2}">`+L.map((q,i)=>{
+    const p=rich(q.passage),mc=q.type==='mc',n=mc?mcList(q.ans).length:saBl(q.ans).length;
+    const body=mc?`<p class="po${Math.max(...q.opts.map(o=>String(o).length))<=9?' sh':''}">${q.opts.map((o,j)=>`<span>${MK[j]} ${esc(o)}</span>`).join('')}</p>`:Array.from({length:Math.max(1,n)},(_,j)=>`<p class="pw">${n>1?'('+(j+1)+')':'답:'} ______________________________</p>`).join('');
+    return `<div class="pq"><h2>${i+1}. ${esc(q.stem)}${mc&&n>1?` (정답 ${n}개)`:''}${by(q)}</h2>${p?`<div class="pp2">${p}</div>`:''}${body}</div>`}).join('')+'</div>';
+  if(mode!=='none')h+=`<div class="pa${mode==='only'?' first':''}"><div class="ph"><h1>${ti} — 정답·해설</h1></div><div class="${c2}">`+L.map((q,i)=>`<div class="ak"><b>${i+1}.</b> <b>${esc(ansTxt(q))}</b>${by(q)}${q.exp?'<br>'+esc(q.exp):''}</div>`).join('')+'</div></div>';
+  $('#prt').innerHTML=h;$('#prt').style.fontSize=$('#prfs').value+'pt';
+}
+function doPrint(){
+  const L=prSel();if(!L.length)return;
+  if(typeof window.print!=='function'){toast('이 브라우저는 인쇄를 지원하지 않아요. 크롬에서 열어 주세요.',true);return}
+  buildPrint(L);S.prT=S.prT||document.title;document.title=$('#prtitle').value.trim()||'WeQuiz 문제지';document.body.classList.add('printing');
+  window.print();
+}
+$('#prlist').addEventListener('change',prCount);
+$('#bdprint').addEventListener('click',openPrint);
+$('#prn').addEventListener('click',e=>{
+  if(e.target.id==='prn'){closePrint();return}
+  const b=e.target.closest('[data-pr]');if(!b)return;const k=b.dataset.pr,box=[...document.querySelectorAll('#prlist input')];
+  if(k==='close')closePrint();else if(k==='go')doPrint();
+  else{const top=/^top(\d+)$/.exec(k),pick=top&&new Set(S.prL.filter(q=>q.rc&&!(q.reports>0)).sort((a,b)=>b.rt-a.rt||b.rc-a.rc).slice(0,+top[1]).map(q=>q.id));
+    if(top&&!pick.size){toast('별점을 받은 문제가 없어요.',true);return}
+    box.forEach(i=>i.checked=top?pick.has(i.value):k==='all');prCount()}
+});
 
 /* ===== 단원 지문 ===== */
 S.ps=[];

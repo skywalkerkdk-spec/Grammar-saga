@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>런던 한 바퀴</title>
+<meta name="claude:search" content="태블릿 한 대로 2~6명이 하는 런던 여행 퀴즈 보드게임. 주사위 두 개를 굴려 네모난 말판을 돌며 명소와 영국 문화, 영어 표현 문제를 풀고 상금과 카드를 모은다. London travel quiz board game for English class.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{--red:#c8102e;--navy:#1d2b57;--sky:#a9dcf0;--cream:#fffaf0;--ink:#1b2440}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--sky);color:var(--ink);font:17px/1.5 "IBM Plex Sans KR",sans-serif;overflow:hidden;word-break:keep-all;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h1,h2,h3{font-family:"Jua",sans-serif;font-weight:400;line-height:1.12;margin:0}p{margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:4px solid #ffb31a;outline-offset:2px}
+.btn{min-height:50px;padding:0 22px;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:700;box-shadow:0 4px 0 #8d0a1f}.btn:active{translate:0 3px;box-shadow:0 1px 0 #8d0a1f}.btn.w{background:#fff;color:var(--ink);box-shadow:0 4px 0 #b9c6cf}.btn:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#ps{display:flex;gap:8px;padding:8px 10px;overflow-x:auto}
+.pl{flex:1 1 0;min-width:112px;background:#fff;border-radius:14px;border:4px solid var(--c);padding:5px 10px 6px;transition:translate .2s}.pl.on{background:var(--c);color:#fff;translate:0 5px}
+.pl b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.pl strong{font:400 25px/1.1 "Jua"}.pl small{font-size:14px;display:block;line-height:1.35}
+#stage{position:relative;overflow:hidden}#board{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tile.pick{cursor:pointer}.tile.pick .top{animation:pk .6s infinite alternate}@keyframes pk{to{fill:#ffd23e}}
+.pawn{transition:none}
+#mid{position:absolute;left:50%;top:56%;translate:-50% -50%;text-align:center;pointer-events:none;width:min(46%,420px)}
+#dice{display:flex;gap:14px;justify-content:center;margin-bottom:8px}
+.die{width:clamp(44px,7vw,74px);aspect-ratio:1;background:#fff;border-radius:22%;display:grid;grid:repeat(3,1fr)/repeat(3,1fr);padding:clamp(6px,1vw,10px);box-shadow:0 6px 0 #c4ced6,0 10px 14px rgba(0,0,0,.25)}.die i{border-radius:50%;margin:1.5px}.die i.o{background:var(--ink)}.die.one i.o{background:var(--red)}
+.die.r{animation:rl .16s infinite linear}@keyframes rl{0%{rotate:0deg;translate:0 -14px}50%{rotate:180deg;translate:0 4px}100%{rotate:360deg;translate:0 -14px}}
+#say{display:inline-block;background:rgba(255,255,255,.94);border-radius:12px;padding:6px 16px;font:400 clamp(17px,2.400vw,24px)/1.3 "Jua"}
+#foot{display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 12px 14px;flex-wrap:wrap}#roll{min-width:230px;min-height:62px;font:400 27px "Jua"}#time{font:400 24px "Jua";min-width:88px;text-align:center}
+#fly{position:absolute;pointer-events:none;font:400 40px "Jua";color:#fff;-webkit-text-stroke:7px var(--navy);paint-order:stroke fill;left:50%;top:32%;translate:-50% 0}#fly.go{animation:fl 1.200s ease-out both}@keyframes fl{0%{opacity:0;transform:scale(.5)}25%{opacity:1;transform:scale(1.150)}80%{opacity:1}100%{opacity:0;transform:translateY(-60px)}}
+</style></head><body>
+<main id="app"><div id="ps"></div>
+<div id="stage"><svg id="board" viewBox="-4 0 1016 690" role="img" aria-label="런던 말판"></svg><div id="mid"><div id="dice"></div><div id="say"></div></div><div id="fly" aria-hidden="true"></div></div>
+<div id="foot"><span id="time"></span><button class="btn" id="roll">주사위 굴리기</button><button class="btn w" id="snd"></button><button class="btn w" id="help">규칙</button><button class="btn w" id="quit">그만하기</button></div></main>
+<style>
+dialog{border:0;padding:0;background:none;color:inherit;max-width:none;max-height:none;margin:auto}dialog::backdrop{background:rgba(20,40,80,.55)}
+.box{background:var(--cream);border-radius:22px;width:min(720px,94vw);max-height:94vh;overflow:auto}
+.pad{padding:18px 24px 22px}
+.head{background:var(--c,var(--navy));color:#fff;padding:12px 24px;display:flex;gap:14px;align-items:center}.head svg{width:84px;height:84px;flex:none}.head h2{font-size:32px}.head span{font-size:16px}.prize{margin-left:auto;font:400 34px "Jua";white-space:nowrap}
+#qd{font-size:16px;color:#4b5675}#qq{font-size:22px;font-weight:700;line-height:1.4;margin:8px 0 14px}
+#bar{height:12px;background:#dfe5ea;border-radius:6px;overflow:hidden;margin:0 0 12px}#bar i{display:block;height:100%;background:#2f9e5b;width:100%}#bar.low i{background:var(--red)}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}#opts button{min-height:64px;border:3px solid #c5d0da;border-radius:14px;background:#fff;font-weight:600;font-size:18px;line-height:1.3;padding:8px 12px}#opts button.x{opacity:.35;text-decoration:line-through}#opts button.ok{background:#2f9e5b;border-color:#2f9e5b;color:#fff;opacity:1}#opts button.no{background:var(--red);border-color:var(--red);color:#fff;opacity:1}
+#typ{display:flex;gap:10px}#typ input{flex:1;min-height:56px;border:3px solid #c5d0da;border-radius:14px;padding:0 16px;font-size:22px;background:#fff;user-select:text;-webkit-user-select:text}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}#exp{margin-top:14px;background:#fff;border-radius:14px;padding:12px 16px}#exp h3{font-size:25px}
+@media(max-width:560px){#opts{grid-template-columns:1fr}.head svg{width:56px;height:56px}.head h2{font-size:25px}.lb{display:none}#foot .btn{padding:0 14px}}
+</style>
+<dialog id="quiz"><div class="box"><div class="head" id="qh"></div><div class="pad"><p id="qd"></p><p id="qq"></p><div id="bar"><i></i></div><div id="opts"></div><form id="typ"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="답"><button class="btn">확인</button></form><div id="exp" hidden></div><div class="acts" id="qa"></div></div></div></dialog>
+<dialog id="card"><div class="box" style="width:min(520px,94vw)"><div class="head" id="ch"></div><div class="pad" style="text-align:center"><p id="ct" style="font-size:20px"></p><div class="acts" id="ca"></div></div></div></dialog>
+<style>
+#menu .box{width:min(860px,96vw)}.hero{background:linear-gradient(#7cc8e8,#c9ecf7 70%,#8bc460 70%);display:flex;justify-content:center;align-items:flex-end;padding:18px 8px 0}.hero svg{width:13%;margin:0 -.4%}.hero svg:nth-child(4){width:20%}
+#menu h1{font-size:clamp(38px,7vw,58px);text-align:center;color:var(--red)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}.set label{font-weight:700}.set select,.nm input{width:100%;min-height:50px;border:3px solid #c5d0da;border-radius:12px;background:#fff;padding:0 12px;font-weight:400;user-select:text;-webkit-user-select:text}
+.nm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.nm input{border-color:var(--c)}
+table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:7px 6px;text-align:right;border-bottom:2px solid #e6e0d0}th:first-child,td:first-child{text-align:left}td:last-child{font:400 25px "Jua"}
+#rev{user-select:text;-webkit-user-select:text}#rev h3{margin-top:16px;font-size:23px}#rev li{margin:6px 0}#rules li{margin:6px 0}
+@media(max-width:560px){.nm{grid-template-columns:1fr 1fr}th,td{font-size:14px}}
+</style>
+<dialog id="menu"><div class="box"><div class="hero" id="hero"></div><div class="pad"><h1>런던 한 바퀴</h1><p style="text-align:center">런던 명소를 돌며 퀴즈를 풀고 상금을 모으세요. 태블릿 한 대로 2~6명(팀)이 합니다.</p>
+<div class="set"><label>인원(팀)<select id="n"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label><label>게임 시간<select id="gt"><option value="15">15분</option><option value="25" selected>25분</option><option value="40">40분</option></select></label><label>문제 제한 시간<select id="qt"><option value="30">30초</option><option value="60" selected>60초</option><option value="120">120초</option></select></label><label>가로채기<select id="st"><option value="1" selected>사용</option><option value="">사용 안 함</option></select></label></div>
+<div class="nm" id="nm"></div><div class="acts"><button class="btn" id="go" autofocus style="font:400 26px Jua;min-height:60px;min-width:220px">여행 시작</button><button class="btn w" id="cont">이어서 하기</button><button class="btn w" data-rules>규칙</button></div></div></div></dialog>
+<dialog id="rules"><div class="box"><div class="pad"><h2 style="font-size:34px">규칙</h2><ul>
+<li>£85를 갖고 출발합니다. 주사위 두 개를 굴려 나온 수만큼 갑니다. <b>더블</b>이면 한 번 더 굴립니다(한 차례에 한 번만).</li>
+<li><b>명소</b>: 그곳의 퀴즈를 풉니다. 맞히면 상금과 카드를 받고 깃발을 꽂습니다. 깃발이 꽂힌 명소에서는 영국 퀴즈를 풉니다.</li>
+<li><b>영국 국기 칸</b>은 영국 퀴즈, <b>빨간 우체통</b>은 엽서 뽑기입니다.</li>
+<li><b>가로채기</b>: 틀리거나 시간이 다 되면 다음 사람이 한 번 도전할 수 있습니다. 맞히면 상금과 카드를 가져갑니다.</li>
+<li><b>모서리</b>: 공항을 지나거나 도착하면 여행비 £20, 지하철은 원하는 명소로 이동, 티타임은 £10과 다음 문제 시간 두 배, 유람선은 상금이 두 배인 영국 퀴즈입니다.</li>
+<li><b>힌트</b>: 엽서에서 얻습니다. 보기 두 개를 지우거나 쓰는 문제의 도움말을 봅니다.</li>
+<li><b>끝</b>: 시간이 다 되면 모두 같은 횟수를 한 뒤 끝납니다. 점수는 상금 + 카드 수 × 10 + 멀리 간 순서 보너스(30, 20, 10점)입니다.</li></ul><div class="acts"><button class="btn" data-close>닫기</button></div></div></div></dialog>
+<dialog id="end"><div class="box"><div class="pad"><h2 id="win" style="font-size:42px;text-align:center;color:var(--red)"></h2><table id="tb"></table><div class="acts"><button class="btn" id="again">새 게임</button><button class="btn w" id="copy">여행 기록 복사</button></div><div id="rev"></div></div></div></dialog>
+<script src="data.js"></script><script src="icons.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='london-trip-v1',COL=['#d9203c','#1f6fc2','#23894b','#b86a00','#7b3fb5','#0e8791'],PRIZE={1:20,2:30,3:50},CN={start:'히드로 공항',tube:'지하철역',tea:'티타임',cruise:'템스 유람선',uk:'영국 퀴즈',post:'엽서'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),wait=ms=>new Promise(r=>setTimeout(r,ms)),mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const svg=k=>`<svg viewBox="0 0 100 100" aria-hidden="true">${ICON[k]}</svg>`,nameOf=t=>PLACES[t]?PLACES[t].k:CN[t];
+const HERO=['eye','dome','castle','bigben','tbridge','palace','globe'];let S=null,busy=false,run=0,snd=true;try{snd=localStorage.getItem('london-snd')!=='off'}catch{}
+
+/* 소리 */
+let ac;const tone=(f,d=.12,t=0,type='triangle',v=.13)=>{if(!snd)return;try{ac=ac||new (window.AudioContext||webkitAudioContext);if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}catch{}};
+const sfx={hop:i=>tone(420+i*28,.09),roll:()=>{for(let i=0;i<7;i++)tone(170+Math.random()*150,.05,i*.1,'square',.05)},ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,i*.09)),no:()=>[300,220].forEach((f,i)=>tone(f,.28,i*.16,'sawtooth',.07)),coin:()=>[988,1319].forEach((f,i)=>tone(f,.2,i*.08)),tick:()=>tone(880,.05,0,'square',.04)};
+
+/* 말판: 비스듬히 본 9x9 격자의 테두리 32칸 */
+let TH=64,redraw=false;const TW=112,DEP=18,SHORT={abbey:'웨스트민스터',globe:'셰익스피어 극장',dome:'세인트 폴',green:'그리니치',whale:'자연사 박물관',circus:'피커딜리',start:'히드로 공항'};
+const fit=()=>{const e=$('stage');TH=Math.round(Math.min(104,Math.max(60,64*(e.clientHeight/e.clientWidth)/.66)))};
+const cell=i=>i<8?[8-i,8]:i<16?[0,16-i]:i<24?[i-16,0]:[8,i-24];
+const pos=i=>{const [x,y]=cell(i);return [504+(x-y)*TW/2,96+(x+y)*TH/2]};
+const SIDE=['#f6c945','#7ccf8a','#f29bb2','#8ab8f0'];
+function build(){
+  const order=TILES.map((t,i)=>i).sort((a,b)=>{const p=cell(a),q=cell(b);return p[0]+p[1]-q[0]-q[1]});
+  const Y=y=>96+(y-96)*TH/64;$('board').setAttribute('viewBox',`-4 0 1016 ${178+TH*8}`);let h='';
+  // 가운데 땅과 템스강
+  h+=`<path d="M504 ${96+TH*.5} ${504+TW*4} ${96+TH*4} 504 ${96+TH*7.5} ${504-TW*4} ${96+TH*4}z" fill="#9bd37a"/><path d="M${504-TW*3.300} ${96+TH*4.700}C400 ${Y(390)} 420 ${Y(300)} 520 ${Y(300)}S690 ${Y(250)} ${504+TW*2.700} ${96+TH*2.800}" fill="none" stroke="#4aa3d8" stroke-width="44" stroke-linecap="round"/><path d="M${504-TW*3.300} ${96+TH*4.700}C400 ${Y(390)} 420 ${Y(300)} 520 ${Y(300)}S690 ${Y(250)} ${504+TW*2.700} ${96+TH*2.800}" fill="none" stroke="#7cc4ea" stroke-width="6" stroke-dasharray="18 26"/>`;
+  for(const [x,y,s] of [[400,190,40],[620,190,34],[330,300,38],[700,330,42],[600,470,36],[420,480,40],[505,150,30],[760,395,28],[255,385,28]])h+=`<g transform="translate(${x} ${Y(y)})"><rect x="-3" y="${-s*.4}" width="6" height="${s*.5}" fill="#7a4f2a"/><circle cy="${-s*.8}" r="${s*.42}" fill="#3f9142"/><circle cx="${s*.16}" cy="${-s*.95}" r="${s*.24}" fill="#5cb45c"/></g>`;
+  for(const i of order){
+    const [x,y]=pos(i),t=TILES[i],co=i%8===0,c=co?'#fff':PLACES[t]?'#fffaf0':t==='uk'?'#dfe7ff':'#ffe0e4',b=co?'#1d2b57':SIDE[i>>3],w=TW/2-1.500,v=TH/2-1;
+    h+=`<g class="tile" data-i="${i}" id="t${i}"><path d="M${x-w} ${y}v${DEP}L${x} ${y+v+DEP}v${-DEP}z" fill="#c9b99a"/><path d="M${x+w} ${y}v${DEP}L${x} ${y+v+DEP}v${-DEP}z" fill="#a8977a"/><path class="top" d="M${x} ${y-v} ${x+w} ${y} ${x} ${y+v} ${x-w} ${y}z" fill="${c}"/><path d="M${x-w} ${y} ${x} ${y+v} ${x+w} ${y} ${x+w-15} ${y} ${x} ${y+v-9} ${x-w+15} ${y}z" fill="${b}"/>
+    <g id="ic${i}"><svg x="${x-31}" y="${y-59}" width="62" height="62" viewBox="0 0 100 100">${ICON[t]}</svg></g><g id="fl${i}"></g></g>`;
+  }
+  h+='<g id="labels">';
+  for(const i of order){const [x,y]=pos(i),n=SHORT[TILES[i]]||nameOf(TILES[i]);if(TILES[i]==='uk'||TILES[i]==='post')continue;h+=`<text class="lb" x="${x}" y="${y+19}" font-size="14" font-weight="700" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round" fill="#1b2440">${n}</text>`}
+  h+='</g><g id="pawns"></g>';
+  $('board').innerHTML=h;
+}
+const OFF=[[[0,0]],[[-17,0],[17,0]],[[-20,-4],[20,-4],[0,9]],[[-20,-6],[18,-6],[-18,8],[20,8]],[[-22,-7],[0,-9],[22,-7],[-13,9],[13,9]],[[-24,-6],[0,-10],[24,-6],[-24,9],[0,11],[24,9]]];
+function pawns(){
+  const g=$('pawns');
+  if(g.children.length!==S.p.length)g.innerHTML=S.p.map((p,i)=>`<g class="pawn" id="pw${i}"><ellipse cy="2" rx="15" ry="6" fill="rgba(0,0,0,.3)" class="sh"/><g class="bd"><path d="M-14 0C-14-20-7-26 0-26s14 6 14 26c-6 4-22 4-28 0z" fill="${p.c}" stroke="#fff" stroke-width="2.500"/><circle cy="-34" r="11.500" fill="#fbd9b8" stroke="#fff" stroke-width="2.500"/><path d="M-12-37c0-16 24-16 24 0z" fill="${p.c}"/><path d="M-15-37h30" stroke="${p.c}" stroke-width="4" stroke-linecap="round"/><circle cx="-4" cy="-32" r="1.600"/><circle cx="4" cy="-32" r="1.600"/><text y="-7" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${i+1}</text></g></g>`).join('');
+  const by={};S.p.forEach((p,i)=>(by[p.at]=by[p.at]||[]).push(i));
+  for(const a in by)by[a].forEach((i,k)=>{const [x,y]=pos(+a),o=OFF[by[a].length-1][k];put(i,x+o[0],y+o[1]-2,0)});
+  [...g.children].sort((a,b)=>a._y-b._y).forEach(e=>g.append(e));
+}
+function put(i,x,y,z){const e=$('pw'+i);e._y=y;e.setAttribute('transform',`translate(${x} ${y})`);e.querySelector('.bd').setAttribute('transform',`translate(0 ${-z})`)}
+function anim(ms,f){return new Promise(r=>{const t0=performance.now(),go=()=>{const k=Math.min(1,Math.max(0,(performance.now()-t0)/ms));f(k);k<1?requestAnimationFrame(go):r()};requestAnimationFrame(go)})}
+async function hop(i,n){
+  const p=S.p[i],d=Math.sign(n),e=$('pw'+i);e.parentNode.append(e);
+  for(let k=0;k<Math.abs(n);k++){
+    const a=pos(p.at);p.at=(p.at+d+32)%32;p.go+=d;const b=pos(p.at);sfx.hop(k);
+    await anim(Math.abs(n)>14?130:250,q=>put(i,a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q-2,Math.sin(Math.PI*q)*34));
+    if(d>0&&p.at===0){p.money+=20;fly('+£20');sfx.coin();hud()}
+  }
+  pawns();await wait(180);
+}
+const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const dice=(a,b,r)=>$('dice').innerHTML=[a,b].map(v=>`<div class="die ${v===1?'one':''} ${r?'r':''}">${Array.from({length:9},(_,k)=>`<i class="${PIP[v].includes(k)?'o':''}"></i>`).join('')}</div>`).join('');
+const say=t=>$('say').textContent=t;
+function fly(t){const f=$('fly');f.textContent=t;f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function hud(){
+  $('ps').innerHTML=S.p.map((p,i)=>`<div class="pl ${i===S.turn?'on':''}" style="--c:${p.c}"><b>${i+1}. ${esc(p.n)}</b><strong>£${p.money}</strong><small>카드 ${p.cards}장${p.hint?`, 힌트 ${p.hint}`:''}${p.tea?', 시간 2배':''}</small></div>`).join('');
+  $('ps').children[S.turn]?.scrollIntoView({block:'nearest',inline:'nearest'});
+  TILES.forEach((t,i)=>{const o=S.own[i],[x,y]=pos(i);$('fl'+i).innerHTML=o==null?'':`<path d="M${x+24} ${y+4}v-44" stroke="#5b4327" stroke-width="3.500"/><path d="M${x+25} ${y-40}l24 7-24 9z" fill="${S.p[o].c}" stroke="#fff" stroke-width="1.500"/>`});
+  $('snd').textContent=snd?'소리 끄기':'소리 켜기';clock();
+}
+const clock=()=>{if(!S)return;const l=Math.max(0,S.left);$('time').textContent=l?Math.floor(l/60)+':'+String(l%60).padStart(2,'0'):'마지막 바퀴'};
+setInterval(()=>{if(S&&!S.over&&!document.hidden&&!$('menu').open&&S.left>0){S.left--;clock()}},1000);
+
+/* 문제 */
+function draw(kind){
+  const k=kind==='uk'?'uk':kind,src=k==='uk'?UK:PLACES[k].q;
+  if(!S.deck[k]||!S.deck[k].length)S.deck[k]=mix(src.map((_,i)=>i));
+  return {k,i:S.deck[k].pop()};
+}
+const Q=r=>r.k==='uk'?UK[r.i]:PLACES[r.k].q[r.i];
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9가-힣]/g,'');
+function ask(ref,i,prize,opts,out,sec,st){ // {ok, pick}
+  const q=Q(ref),p=S.p[i],pl=PLACES[ref.k];
+  return new Promise(done=>{
+    $('qh').style.setProperty('--c',p.c);
+    $('qh').innerHTML=svg(ref.k)+`<div><span>${i+1}. ${esc(p.n)}${st?' 가로채기':''}</span><h2>${pl?pl.k:'영국 퀴즈'}</h2>${pl?`<span>${pl.e}</span>`:''}</div><div class="prize">£${prize}</div>`;
+    $('qd').textContent=pl?pl.d:'';$('qq').textContent=q.q;$('exp').hidden=true;$('typ').hidden=!q.t;$('opts').hidden=!!q.t;$('bar').hidden=false;
+    $('ans').value='';$('ans').disabled=false;$('typ').querySelector('button').disabled=false;
+    $('opts').innerHTML=q.t?'':opts.map(o=>`<button data-o="${esc(o)}" ${o===out?'class="x" disabled':''}>${esc(o)}</button>`).join('');
+    const hintBtn=()=>{$('qa').innerHTML=p.hint?`<button class="btn w" id="hb">힌트 쓰기 (${p.hint}장)</button>`:'';if(p.hint)$('hb').onclick=()=>{p.hint--;if(q.t){$('qd').textContent='힌트: '+q.h}else mix(opts.filter(o=>o!==q.a[0]&&o!==out)).slice(0,out?1:2).forEach(o=>{const b=[...$('opts').children].find(b=>b.dataset.o===o);b.className='x';b.disabled=true});$('qa').innerHTML='';hud()}};
+    hintBtn();if(!$('quiz').open)$('quiz').showModal();
+    let left=sec*10,end=false;const bar=$('bar').firstElementChild;$('bar').className='';bar.style.width='100%';
+    const fin=(ok,pick)=>{if(end)return;end=true;clearInterval(tm);$('qa').innerHTML='';[...$('opts').children].forEach(b=>b.disabled=true);$('ans').disabled=true;$('typ').querySelector('button').disabled=true;$('opts').onclick=$('typ').onsubmit=null;done({ok,pick})};
+    const tm=setInterval(()=>{if(document.hidden)return;left--;bar.style.width=left/sec*10+'%';if(left<=100)$('bar').className='low';if(left<=50&&left>0&&left%10===0)sfx.tick();if(left<=0)fin(false,null)},100);
+    $('opts').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)fin(b.dataset.o===q.a[0],b.dataset.o)};
+    $('typ').onsubmit=e=>{e.preventDefault();const v=norm($('ans').value);if(v)fin(q.t.some(t=>norm(t)===v),$('ans').value.trim())};
+    if(!q.t)$('opts').firstElementChild.focus({preventScroll:true});
+  });
+}
+const press=(box,list)=>new Promise(r=>{$(box).innerHTML=list.map(([t,w],i)=>`<button class="btn ${w?'w':''}" data-b="${i}">${t}</button>`).join('');$(box).onclick=e=>{const b=e.target.closest('[data-b]');if(b){$(box).onclick=null;$(box).innerHTML='';r(+b.dataset.b)}}});
+async function quiz(i,kind,mult=1){
+  const me=run,at=S.p[i].at,place=PLACES[kind]&&S.own[at]==null,ref=draw(place?kind:'uk'),q=Q(ref),prize=PRIZE[q.v]*mult,opts=q.t?[]:mix(q.a),p=S.p[i];
+  const sec=S.qt*(p.tea?2:1);p.tea=0;
+  let r=await ask(ref,i,prize,opts,null,sec),who=i;if(me!==run)return;
+  if(!r.ok){
+    p.wrong.push({...ref,pick:r.pick});sfx.no();
+    if(S.steal&&S.p.length>1){
+      const j=(i+1)%S.p.length;$('exp').hidden=false;$('exp').innerHTML=`<h3>${r.pick==null?'시간이 다 됐습니다':'아쉽습니다. 정답이 아닙니다'}</h3><p><b>${j+1}. ${esc(S.p[j].n)}</b> 님이 가로채기에 도전할 수 있습니다.</p>`;
+      if(await press('qa',[['가로채기 도전'],['넘기기',1]])===0){if(me!==run)return;who=j;r=await ask(ref,j,prize,opts,q.t?'':r.pick||' ',Math.min(30,S.qt),1);if(me!==run)return;if(!r.ok){S.p[j].wrong.push({...ref,pick:r.pick});sfx.no()}}
+      if(me!==run)return;
+    }
+  }
+  const w=S.p[who];$('bar').hidden=true;
+  [...$('opts').children].forEach(b=>{b.className=b.dataset.o===q.a?.[0]?'ok':b.dataset.o===r.pick?'no':'x'});
+  if(r.ok){w.money+=prize;w.cards++;w.right++;if(place){S.own[at]=who;w.got.push(kind)}sfx.ok();hud();fly('+£'+prize)}
+  $('exp').hidden=false;$('exp').innerHTML=`<h3>${r.ok?`${esc(w.n)}, 정답! £${prize}와 카드 1장`:'정답은 '+esc(q.t?q.t[0]:q.a[0])}</h3><p>${esc(q.x)}</p>`;
+  await press('qa',[['다음']]);$('quiz').close();
+}
+async function card(k,title,text,btns,c='#c8102e'){$('ch').style.setProperty('--c',c);$('ch').innerHTML=svg(k)+`<h2>${title}</h2>`;$('ct').textContent=text;$('card').showModal();const r=await press('ca',btns);$('card').close();return r}
+function choose(i){ // 아직 깃발이 없는 명소를 고른다
+  return new Promise(r=>{
+    let L=TILES.map((t,k)=>k).filter(k=>PLACES[TILES[k]]&&S.own[k]==null&&k!==S.p[i].at);if(!L.length)L=TILES.map((t,k)=>k).filter(k=>PLACES[TILES[k]]&&k!==S.p[i].at);
+    say('가고 싶은 명소를 누르세요');L.forEach(k=>$('t'+k).classList.add('pick'));
+    $('board').onclick=e=>{const t=e.target.closest('.tile.pick');if(!t)return;$('board').onclick=null;document.querySelectorAll('.pick').forEach(x=>x.classList.remove('pick'));r(+t.dataset.i)};
+  });
+}
+async function land(i,deep=0){
+  const me=run,p=S.p[i],t=TILES[p.at];say(nameOf(t));await wait(350);if(me!==run)return;
+  if(PLACES[t]||t==='uk')return quiz(i,t);
+  if(t==='cruise'){await card('cruise','템스 유람선','배 위에서 특별 퀴즈가 열립니다. 이번 영국 퀴즈는 상금이 두 배입니다.',[['도전']],p.c);if(me===run)await quiz(i,'uk',2);return}
+  if(t==='tea'){p.money+=10;p.tea=1;sfx.coin();hud();return card('tea','티타임','홍차와 스콘으로 기운을 냈습니다. £10을 받고, 다음 문제의 제한 시간이 두 배가 됩니다.',[['고마워요']],p.c)}
+  if(t==='start')return;
+  if(t==='tube'){await card('tube','지하철역','지하철을 타고 원하는 명소로 갑니다.',[['명소 고르기']],p.c);if(me!==run)return;const k=await choose(i);if(me!==run)return;await hop(i,(k-p.at+32)%32);if(me===run)await land(i,1);return}
+  if(!S.post.length)S.post=mix(POST.map((_,k)=>k));
+  const [ti,tx,ef]=POST[S.post.pop()];
+  if(ef.say){const r=await card('post',ti,tx,[['성공, £'+ef.say+' 받기'],['다음 기회에',1]],p.c);if(r===0){p.money+=ef.say;sfx.coin();fly('+£'+ef.say)}hud();return}
+  await card('post',ti,tx,[['확인']],p.c);if(me!==run)return;
+  if(ef.money){const v=Math.max(-p.money,ef.money);p.money+=v;v>0?sfx.coin():sfx.no();fly((v<0?'-£':'+£')+Math.abs(v))}
+  if(ef.birthday)S.p.forEach((o,k)=>{if(k===i)return;const from=ef.birthday>0?o:p,to=ef.birthday>0?p:o,v=Math.min(from.money,Math.abs(ef.birthday));from.money-=v;to.money+=v;sfx.coin()});
+  if(ef.hint){p.hint++;sfx.coin()}
+  hud();
+  if(ef.start){await hop(i,(32-p.at)%32||0)}
+  if(ef.move){await hop(i,ef.move);if(me===run&&deep<3)await land(i,deep+1)}
+  if(ef.pick){const k=await choose(i);if(me!==run)return;await hop(i,(k-p.at+32)%32);if(me===run)await land(i,1)}
+}
+async function turn(){
+  if(busy||!S||S.over)return;busy=true;const me=run,i=S.turn;$('roll').disabled=true;
+  for(let k=0;k<2;k++){
+    sfx.roll();const a=1+Math.random()*6|0,b=1+Math.random()*6|0;
+    say('데굴데굴');for(let j=0;j<7;j++){dice(1+Math.random()*6|0,1+Math.random()*6|0,1);await wait(100)}
+    dice(a,b);say(a===b?`더블! ${a+b}칸`:`${a+b}칸`);await wait(550);if(me!==run)return;
+    await hop(i,a+b);if(me!==run)return;await land(i);if(me!==run)return;
+    if(a!==b||k)break;say('더블! 한 번 더 굴립니다');hud();await wait(900);if(me!==run)return;
+  }
+  S.turn=(i+1)%S.p.length;busy=false;save();
+  if(S.left<=0&&S.turn===0)return finish();
+  ready();
+}
+function paint(){if(busy){redraw=true;return}redraw=false;fit();build();$('hero').innerHTML=HERO.map(svg).join('');if(S&&S.p){$('pawns').innerHTML='';hud();pawns()}}
+function ready(){if(redraw)paint();hud();pawns();$('roll').disabled=false;$('roll').style.background=S.p[S.turn].c;$('roll').style.boxShadow='0 4px 0 rgba(0,0,0,.35)';say(`${S.turn+1}. ${S.p[S.turn].n} 차례`)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function total(){
+  const go=S.p.map(p=>p.go),rk=S.p.map((p,i)=>go.filter(g=>g>go[i]).length);
+  return S.p.map((p,i)=>({p,i,bonus:[30,20,10][rk[i]]||0})).map(o=>({...o,sum:o.p.money+o.p.cards*10+o.bonus})).sort((a,b)=>b.sum-a.sum);
+}
+function finish(){
+  S.over=true;save();const L=total(),top=L.filter(o=>o.sum===L[0].sum);
+  $('win').textContent=(top.length>1?top.map(o=>o.p.n).join(', ')+' 공동 우승':top[0].p.n+' 우승')+'!';
+  $('tb').innerHTML='<tr><th>참가자</th><th>상금</th><th>카드</th><th>여행 거리 보너스</th><th>총점</th></tr>'+L.map(o=>`<tr><td style="color:${o.p.c};font-weight:700">${o.i+1}. ${esc(o.p.n)}</td><td>£${o.p.money}</td><td>${o.p.cards}장 × 10</td><td>${o.bonus}</td><td>${o.sum}</td></tr>`).join('');
+  $('rev').innerHTML=S.p.map((p,i)=>`<h3 style="color:${p.c}">${i+1}. ${esc(p.n)}</h3><p>깃발을 꽂은 명소: ${p.got.map(k=>PLACES[k].k).join(', ')||'없음'} (맞힌 문제 ${p.right}개)</p>${p.wrong.length?`<p>다시 볼 문제</p><ul>${p.wrong.map(w=>{const q=Q(w);return `<li>${esc(q.q)} <b>${esc(q.t?q.t[0]:q.a[0])}</b><br>${esc(q.x)}</li>`}).join('')}</ul>`:''}`).join('');
+  sfx.ok();$('end').showModal();
+}
+$('copy').onclick=async()=>{const t='[런던 한 바퀴 여행 기록]\n'+total().map((o,r)=>`\n${r+1}위 ${o.p.n} (${o.sum}점)\n- 깃발을 꽂은 명소: ${o.p.got.map(k=>PLACES[k].k).join(', ')||'없음'}\n- 맞힌 문제 ${o.p.right}개\n- 다시 볼 문제: ${o.p.wrong.map(w=>{const q=Q(w);return q.q+' → '+(q.t?q.t[0]:q.a[0])}).join(' / ')||'없음'}`).join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='복사했습니다'}catch{$('copy').textContent='복사가 안 됩니다'}};
+
+/* 시작 */
+const names=()=>{const n=+$('n').value,old=[...$('nm').children].map(x=>x.value);$('nm').innerHTML=Array.from({length:n},(_,i)=>`<input id="nm${i}" maxlength="10" aria-label="${i+1}번 이름" placeholder="${i+1}번 이름" style="--c:${COL[i]}">`).join('');[...$('nm').children].forEach((x,i)=>x.value=old[i]||'')};
+$('n').onchange=names;names();
+$('go').onclick=()=>{
+  const n=+$('n').value;run++;busy=false;document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  S={p:Array.from({length:n},(_,i)=>({n:$('nm'+i).value.trim()||`여행자 ${i+1}`,c:COL[i],at:0,go:0,money:85,cards:0,hint:1,tea:0,right:0,got:[],wrong:[]})),own:{},turn:0,left:+$('gt').value*60,qt:+$('qt').value,steal:!!$('st').value,deck:{},post:[],over:false};
+  $('copy').textContent='여행 기록 복사';$('pawns').innerHTML='';dice(6,6);save();ready();sfx.coin();
+};
+const openMenu=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}$('cont').hidden=!s||s.over||!s.p;$('cont').onclick=()=>{run++;busy=false;S=s;$('menu').close();$('pawns').innerHTML='';dice(6,6);ready()};if(!$('menu').open)$('menu').showModal()};
+$('menu').addEventListener('cancel',e=>e.preventDefault());$('quiz').addEventListener('cancel',e=>e.preventDefault());$('card').addEventListener('cancel',e=>e.preventDefault());$('end').addEventListener('cancel',e=>e.preventDefault());
+$('roll').onclick=turn;$('again').onclick=()=>{$('end').close();openMenu()};
+$('quit').onclick=async()=>{if(busy)return;const r=await card('start','여행을 어떻게 할까요?','지금 끝내고 점수를 볼 수도 있고, 처음 화면으로 갔다가 나중에 이어서 할 수도 있습니다.',[['지금 끝내기'],['처음 화면',1],['계속하기',1]],'#1d2b57');if(r===0)finish();else if(r===1)openMenu()};
+$('help').onclick=()=>$('rules').showModal();document.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>$('rules').showModal());document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('snd').onclick=()=>{snd=!snd;try{localStorage.setItem('london-snd',snd?'on':'off')}catch{}$('snd').textContent=snd?'소리 끄기':'소리 켜기'};
+paint();dice(6,6);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(paint,150)});
+// 그림 교체: art/<이름>.png 가 있으면 쓴다
+let at;Object.keys(ICON).forEach(k=>{const m=new Image;m.onload=()=>{ICON[k]=`<image href="art/${k}.png" width="100" height="100"/>`;clearTimeout(at);at=setTimeout(paint,120)};m.src=`art/${k}.png`});
+$('snd').textContent=snd?'소리 끄기':'소리 켜기';openMenu();
+}
+</script></body></html>

@@ -56,9 +56,12 @@ let lastS=0;const pew=(...a)=>{const n=performance.now();if(n-lastS>70){lastS=n;
 const tune=(ns,s=.14)=>ns.forEach((f,i)=>setTimeout(()=>beep(f,.3,'triangle',.09),i*s*1000));
 const chime=()=>tune([659,523,587,392,392,587,659,523],.24);
 // ---- 배경음악: 전투곡은 무작위, 보스 웨이브에는 보스곡 ----
-const SONG={battle:['../bgm_battle.mp3','../bgm_battle1.mp3','../bgm_battle2.mp3'],boss:['../bgm_boss.mp3','../bgm_boss0.mp3']};
+const SONG={battle:['../bgm_battle.mp3','../bgm_battle1.mp3','../bgm_battle2.mp3','../bgm_castle.mp3','../bgm_cave.mp3','../bgm_desert.mp3','../bgm_fire.mp3','../bgm_forest.mp3','../bgm_golem.mp3','../bgm_ice.mp3','../bgm_market.mp3','../bgm_pirate.mp3','../bgm_temple.mp3'],boss:['../bgm_boss.mp3','../bgm_boss0.mp3']};
+const QUIET=/battle[12]|boss\.|castle/; // 원래 녹음이 작은 곡은 조금 크게 튼다
+const deck={}; // 한 바퀴 다 돌 때까지 같은 곡이 다시 나오지 않게 섞는다
+const nextSong=k=>{if(!deck[k]?.length){deck[k]=SONG[k].slice().sort(()=>Math.random()-.5);if(deck[k][deck[k].length-1]===musLast)deck[k].unshift(deck[k].pop())}return deck[k].pop()};
 let mus=null,musOn=true,musKind='',musLast='';const blobs={};
-function song(kind){if(mus){mus.onended=mus.onerror=null;mus.pause();mus=null}musKind=kind;if(!kind)return;const L=SONG[kind].filter(f=>f!==musLast),f=L[Math.random()*L.length|0];musLast=f;const a=mus=new Audio(blobs[f]||f);a.volume=.38;a.onended=()=>{if(mus===a)song(kind)};
+function song(kind){if(mus){mus.onended=mus.onerror=null;mus.pause();mus=null}musKind=kind;if(!kind)return;const f=nextSong(kind);musLast=f;const a=mus=new Audio(blobs[f]||f);a.volume=QUIET.test(f)?.38:.27;a.onended=()=>{if(mus===a)song(kind)};
  a.onerror=async()=>{if(blobs[f]||mus!==a)return;try{const r=await fetch(f);if(!r.ok)return;blobs[f]=URL.createObjectURL(await r.blob());if(mus===a){a.src=blobs[f];tuneIn()}}catch{}};tuneIn()}
 function tuneIn(){if(!mus)return;const play=musOn&&G&&!G.over&&!document.hidden&&!(paused&&$('quiz').hidden);if(play){if(mus.paused)mus.play().catch(()=>{})}else if(!mus.paused)mus.pause()}
 setInterval(tuneIn,250);
@@ -166,9 +169,9 @@ let live=new Map();function sync(dt){const next=new Map(),use=(o,mk)=>{let m=liv
  for(const m of live.values()){scene.remove(m);if(m.material&&m.material.transparent&&m.material!==ghostMat){m.material.dispose();if(m.geometry.type==='RingGeometry')m.geometry.dispose()}}live=next;
  SLOTS.forEach((s,i)=>{slotM[i].visible=!!G&&!G.tw.some(t=>t.s===i);slotM[i].scale.setScalar((sel===i?1.12+Math.sin(T*6)*.06:1)*.75)});
  rangeM.visible=rangeR.visible=sel!=null&&!!G;if(rangeM.visible){const t=G.tw.find(t=>t.s===sel),r=t?stat(t).range:TOW[pick].range*HIGH[SLOTS[sel][5]-1];shownR=r;for(const m of[rangeM,rangeR]){m.position.x=SLOTS[sel][0];m.position.z=SLOTS[sel][1];m.scale.setScalar(r)}}}
-function tag(s,x,y,z,bg){const p=scr(x,y,z);if(!p[2])return;const c=cx;c.font="15px Jua,'Noto Sans KR',sans-serif";const w=c.measureText(s).width+18;c.fillStyle=bg;c.beginPath();c.roundRect(p[0]-w/2,p[1]-13,w,26,8);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(s,p[0],p[1]+1)}
+function tag(s,x,y,z,bg){const p=scr(x,y,z);if(!p[2])return;const c=cx;c.font="11px Jua,'Noto Sans KR',sans-serif";const w=c.measureText(s).width+10;c.fillStyle=bg;c.beginPath();c.roundRect(p[0]-w/2,p[1]-9,w,18,5);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(s,p[0],p[1]+1)}
 function overlay(){const c=cx;c.clearRect(0,0,VW,VH);
- tag('▼ 1층 교무실',29.25,11,0,'#dc402a');if((!G||!G.on)&&sel==null){tag('정문',-66,8,-11.5,'#1f4f3c');tag('본관 앞길',3,.5,12,ROUTECOL[0]);tag('남관 앞길',36,1,28,ROUTECOL[1]);tag('팔공관 앞길',5,.5,50,ROUTECOL[2]);tag('운동장 길',-58,.5,40,ROUTECOL[3])}
+ tag('▼ 1층 교무실',29.25,11,0,'#dc402a');if((!G||!G.on)&&sel==null){tag('정문',-66,8,-11.5,'#1f4f3c');}
  if(!G)return;
  if(G.freeze>0){c.fillStyle='rgba(120,190,255,.18)';c.fillRect(0,0,VW,VH)}
  if(sel!=null){const[x,z]=SLOTS[sel];const kk=(G.tw.find(t=>t.s===sel)||{k:pick}).k;if(kk==='gaya')SLOTS.forEach((o,i)=>{if(i===sel||Math.hypot(o[0]-x,o[1]-z)>=shownR)return;const q=scr(o[0],o[2]+.4,o[1]);c.strokeStyle='#ff4fb0';c.lineWidth=3;c.beginPath();c.ellipse(q[0],q[1],Math.max(8,900/q[3]),Math.max(5,520/q[3]),0,0,TAU);c.stroke()});else{c.fillStyle='#ffe14d';c.strokeStyle='#7a5410';c.lineWidth=1.2;ROUTES.forEach((R,i)=>{for(let d=2;d<R.len;d+=2.2){const p=at(R,d);if(Math.hypot(p[0]-x,p[1]-z)>shownR)continue;const q=scr(p[0],.3,p[1]);if(!q[2])continue;c.beginPath();c.arc(q[0],q[1],Math.max(2.2,Math.min(5,230/q[3])),0,TAU);c.fill();c.stroke()}})}}

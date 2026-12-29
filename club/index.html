@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>동아리 활동 소감문</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{--wine:#7d0a20;--red:#b3122e;--ink:#2a1620;--paper:#fff;--rose:#f6eef0;--line:#c9b3ba}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color-scheme:light;background:var(--rose);color:var(--ink);font:17px/1.6 "IBM Plex Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2{font-family:"Song Myung",serif;font-weight:400;line-height:1.12;margin:0}
+p{margin:0}button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #d99a1f;outline-offset:2px}
+.btn{min-height:48px;padding:0 20px;border-radius:10px;border:2px solid var(--red);background:var(--red);color:#fff;font-weight:700;cursor:pointer}.btn.w{background:#fff;color:var(--red)}.btn:disabled{opacity:.5;cursor:default}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;max-width:92vw;z-index:9}#toast.bad{background:#b3122e}
+header{background:var(--wine) url(../roses/art/cover.jpg) center 32%/cover;color:#fff;min-height:min(38vh,320px);display:flex;align-items:flex-end}
+header div{width:100%;padding:60px max(16px,calc(50vw - 370px)) 18px;background:linear-gradient(transparent,rgba(30,4,12,.9) 62%)}header h1{font-size:clamp(34px,6vw,50px)}
+main{max-width:772px;margin:auto;padding:22px 16px 60px}
+.who{display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:10px}
+label{font-weight:700;display:block}input,textarea,select{width:100%;border:2px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;font-weight:400;min-height:48px;margin-top:4px}
+textarea{min-height:128px;resize:vertical;line-height:1.6}
+fieldset{border:0;padding:0;margin:26px 0 0}legend{font-weight:700;padding:0;margin-bottom:6px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.pick label{position:relative;font-weight:600}.pick input{position:absolute;inset:0;height:100%;opacity:0;margin:0;pointer-events:none}
+.pick span{display:grid;place-items:center;text-align:center;min-height:52px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}.pick input:checked+span{background:var(--wine);border-color:var(--wine);color:#fff}.pick input:focus-visible+span{outline:3px solid #d99a1f;outline-offset:2px}
+.q{margin-top:28px}.q label{font-size:19px;line-height:1.4}.hint{font-size:15px;color:#6d4f5a;margin-top:2px}.cnt{font-size:14px;color:#6d4f5a;text-align:right}
+#send{width:100%;min-height:58px;font-size:20px;margin-top:28px}
+#ok{text-align:center;padding:40px 0}#ok h2{font-size:42px;margin-bottom:10px}#ok .btn{margin-top:20px}
+@media(max-width:560px){.who{grid-template-columns:1fr 1fr 1fr}.who label:last-child{grid-column:1/-1}}
+</style></head><body>
+<div id="student"><header><div><h1>동아리 활동 소감문</h1><p>장미전쟁 영상과 게임, 그리고 Explore 보드게임</p></div></header>
+<main><form id="f" novalidate>
+<p style="margin-bottom:18px">오늘 활동에서 <b>내가 실제로 한 일과 생각한 것</b>을 구체적으로 써 주세요. 이 글은 선생님만 읽고, 생활기록부를 쓸 때 참고합니다.</p>
+<div class="who"><label>학년<input id="g" inputmode="numeric" maxlength="1" autocomplete="off"></label><label>반<input id="c" inputmode="numeric" maxlength="2" autocomplete="off"></label><label>번호<input id="no" inputmode="numeric" maxlength="2" autocomplete="off"></label><label>이름<input id="name" maxlength="10" autocomplete="off"></label></div>
+<fieldset><legend>어느 팀 보드게임을 했나요?</legend><div class="pick" id="team"></div></fieldset>
+<fieldset><legend>장미전쟁 토너먼트 결과</legend><div class="pick" id="res"></div></fieldset>
+<div id="qs"></div>
+<button class="btn" id="send">제출하기</button><p class="hint" style="text-align:center;margin-top:8px">쓰는 동안 이 기기에 자동으로 저장됩니다. 오늘 안에는 고쳐서 다시 낼 수 있습니다.</p>
+</form><section id="ok" hidden><h2>제출했습니다</h2><p id="okm"></p><button class="btn w" id="edit">고쳐서 다시 내기</button> <button class="btn w" id="other">다른 사람이 쓰기</button></section></main></div>
+<style>
+#teacher main{max-width:1240px}#teacher .top{background:var(--wine);color:#fff;padding:22px max(16px,calc(50vw - 604px))}#teacher h1{font-size:38px}
+#login{max-width:420px;margin:30px auto}#login .btn{width:100%;margin-top:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}.bar b{font-size:22px;margin-right:auto}
+.st{background:#fff;border-radius:12px;padding:18px 20px;margin-bottom:14px}.st h2{font-size:28px}.st>p{margin-bottom:10px;color:#6d4f5a}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px 26px}.ans h3{font-size:15px;margin:0;color:var(--red)}.ans p{white-space:pre-wrap}
+.st textarea{min-height:64px;background:#fffbe9}.none{padding:40px 0;text-align:center}
+</style>
+<div id="teacher" hidden><div class="top"><h1>동아리 소감문 모아보기</h1></div><main>
+<form id="login"><p>위퀴즈 선생님 비밀번호로 들어갑니다.</p><label style="margin-top:12px">비밀번호<input id="pw" type="password" autocomplete="current-password"></label><button class="btn">들어가기</button></form>
+<section id="list" hidden><div class="bar"><b id="n"></b><button class="btn" id="cp">특기사항 작성용으로 복사</button><button class="btn w" id="csv">엑셀용 파일 받기</button><button class="btn w" id="re">새로고침</button></div><div id="rows"></div></section></main></div>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+// 위퀴즈의 Exit Ticket 저장소(구글 시트)를 함께 쓴다. 한 학생의 글을 두 줄(가/나)로 나눠 담고, 학년 칸의 '동아리'로 구분한다.
+const API='https://script.google.com/macros/s/AKfycbyCgJw_JseRzG1AQsFcYvNLQhly9bJVXFFWt2tDgBE0297O-70k8EQMJ-yBJM8rjqr5Xg/exec',MARK='동아리',MAX=480;
+const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TEAM=['Explore the USA','Explore the UK'],RES=['우승','준우승','4강','그 전에 탈락','참가하지 못함'];
+const Q=[
+['v','영상에서 장미전쟁에 대해 새로 알게 된 것은?','누가, 왜 싸웠고 어떻게 끝났는지 가운데 기억에 남는 내용을 내 말로 써 보세요.',1],
+['s','장미전쟁 게임에서 나는 어떤 전략을 썼나요?','보드게임이나 웹게임에서 고민했던 순간, 바꿔 본 방법, 이기거나 진 까닭을 써 보세요.',1],
+['e','Explore 보드게임을 하며 미국이나 영국에 대해 알게 된 것은?','새로 안 지명, 문화, 영어 표현과 그것이 왜 흥미로웠는지 써 보세요.',1],
+['r','친구들과 함께하면서 내가 맡은 역할이나 도운 일은?','규칙을 설명해 준 일, 영어 문장을 읽어 준 일, 의견을 조율한 일처럼 실제로 한 일을 써 보세요.',1],
+['t','활동하고 나서 느낀 점과 더 알아보고 싶은 것은?','예전에 배운 내용이나 다른 과목과 이어지는 점이 있으면 함께 써 보세요.',1]];
+const post=(fn,a,n=0)=>fetch(API,{method:'POST',body:JSON.stringify({fn,a}),redirect:'follow',cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(!d.ok){const x=Error(d.e);x.srv=1;throw x}return d.r}).catch(e=>{if(!e.srv&&n<2)return new Promise(k=>setTimeout(k,1200*(n+1))).then(()=>post(fn,a,n+1));throw e.srv?e:Error('연결이 끊겼습니다. 인터넷을 확인하고 다시 눌러 주세요.')});
+let tt;const toast=(m,bad)=>{const t=$('toast');t.textContent=m;t.className=bad?'bad':'';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4500)};
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const DK='club-rose-draft';
+
+/* 학생 */
+const radios=(n,a)=>a.map(x=>`<label><input type="radio" name="${n}" value="${x}"><span>${x}</span></label>`).join('');
+$('team').innerHTML=radios('team',TEAM);$('res').innerHTML=radios('res',RES);
+$('qs').innerHTML=Q.map(([k,l,h])=>`<div class="q"><label for="q_${k}">${l}</label><p class="hint" id="h_${k}">${h}</p><textarea id="q_${k}" maxlength="${MAX}" aria-describedby="h_${k}"></textarea><p class="cnt" id="n_${k}"></p></div>`).join('');
+const rv=n=>document.querySelector(`input[name=${n}]:checked`)?.value||'';
+const read=()=>{const o={g:$('g').value.trim(),c:$('c').value.trim(),no:$('no').value.trim(),name:$('name').value.trim(),team:rv('team'),res:rv('res')};for(const [k] of Q)o[k]=$('q_'+k).value.trim();return o};
+const count=()=>Q.forEach(([k])=>$('n_'+k).textContent=$('q_'+k).value.length+' / '+MAX+'자');
+const fill=o=>{for(const k of ['g','c','no','name'])$(k).value=o[k]||'';for(const n of ['team','res'])document.querySelectorAll(`input[name=${n}]`).forEach(r=>r.checked=r.value===o[n]);for(const [k] of Q)$('q_'+k).value=o[k]||'';count()};
+fill(get(DK)||{});
+$('f').addEventListener('input',()=>{count();put(DK,read())});
+const user=(o,p)=>({g:MARK,c:`${o.g}학년 ${o.c}반 ${p}`,no:o.no,name:o.name});
+$('f').onsubmit=async e=>{e.preventDefault();const o=read(),bad=(id,m)=>{toast(m,true);const x=$(id)||document.querySelector(`input[name=${id}]`);x.focus();x.scrollIntoView({block:'center'})};
+  if(!/^[1-3]$/.test(o.g))return bad('g','학년을 숫자로 써 주세요.');if(!/^\d{1,2}$/.test(o.c))return bad('c','반을 숫자로 써 주세요.');if(!/^\d{1,2}$/.test(o.no))return bad('no','번호를 숫자로 써 주세요.');if(o.name.length<2)return bad('name','이름을 써 주세요.');
+  o.c=String(+o.c);o.no=String(+o.no);
+  if(!o.team)return bad('team','어느 팀이었는지 골라 주세요.');if(!o.res)return bad('res','토너먼트 결과를 골라 주세요.');
+  for(const [k,l] of Q)if(o[k].length<10)return bad('q_'+k,'조금 더 구체적으로 써 주세요: '+l);
+  const b=$('send');b.disabled=true;b.textContent='제출하는 중';
+  try{
+    const A={learn:o.v,wow:o.s,q:o.e},B={learn:o.r,wow:o.t,q:o.team+' / '+o.res};
+    await post('saveExit',[user(o,'가'),A]);await post('saveExit',[user(o,'나'),B]);
+    // 실제로 저장됐는지 다시 읽어 확인한다
+    const same=(r,d)=>r&&['learn','wow','q'].every(k=>String(r[k]).replace(/\s+/g,'')===d[k].replace(/\s+/g,''));
+    const [x,y]=await Promise.all([post('myExits',[user(o,'가')]),post('myExits',[user(o,'나')])]);
+    if(!same(x&&x[0],A)||!same(y&&y[0],B))throw Error('저장된 글이 쓴 글과 다릅니다. 다시 한 번 제출해 주세요.');
+    put(DK,o);$('okm').textContent=`${o.no}번 ${o.name} 학생의 소감문이 선생님께 전달됐습니다.`;$('f').hidden=true;$('ok').hidden=false;scrollTo(0,0);
+  }catch(err){toast(err.message||'제출하지 못했습니다. 다시 눌러 주세요.',true)}
+  b.disabled=false;b.textContent='제출하기'};
+$('edit').onclick=()=>{$('ok').hidden=true;$('f').hidden=false};
+$('other').onclick=()=>{fill({});try{localStorage.removeItem(DK)}catch{}$('ok').hidden=true;$('f').hidden=false;scrollTo(0,0)};
+
+/* 선생님 */
+let key='',R=[];const MK='club-rose-memo';
+async function loadT(){
+  const o=await post('listExits',[key,MARK,'','']),days=(o.dates||[]).map(d=>d.d),M={};
+  const all=[...(o.rows||[])];for(const d of days)if(d!==o.day){const x=await post('listExits',[key,MARK,'',d]);all.push(...(x.rows||[]))}
+  all.filter(r=>r.g===MARK).sort((a,b)=>(a.time||0)-(b.time||0)).forEach(r=>{const m=/^(\d)학년 (\d+)반 (가|나)$/.exec(r.c);if(!m)return;const id=[m[1],m[2],r.no,r.name].join('-'),s=M[id]||(M[id]={id,g:m[1],c:m[2],no:String(r.no),name:r.name});
+    if(m[3]==='가')Object.assign(s,{v:r.learn,s:r.wow,e:r.q});else{const [a,b]=String(r.q).split(' / ');Object.assign(s,{r:r.learn,t:r.wow,team:a,res:b})}});
+  R=Object.values(M).sort((a,b)=>a.g-b.g||a.c-b.c||a.no-b.no);drawT();
+}
+function drawT(){
+  const memo=get(MK)||{};$('login').hidden=true;$('list').hidden=false;$('n').textContent=`${R.length}명 제출`;$('cp').disabled=$('csv').disabled=!R.length;
+  $('rows').innerHTML=R.map(s=>`<article class="st"><h2>${esc(s.no)}번 ${esc(s.name)}</h2><p>${esc(s.g)}학년 ${esc(s.c)}반, ${esc(s.team||'')}, 토너먼트 ${esc(s.res||'')}</p><div class="ans">${Q.map(([k,l])=>`<div><h3>${l}</h3><p>${esc(s[k]||'(없음)')}</p></div>`).join('')}<label>선생님 관찰 메모<textarea data-m="${esc(s.id)}" placeholder="직접 보신 모습을 적으면 복사할 때 함께 들어갑니다">${esc(memo[s.id]||'')}</textarea></label></div></article>`).join('')||'<p class="none">아직 제출한 학생이 없습니다.</p>';
+}
+$('rows').addEventListener('input',e=>{if(e.target.dataset.m){const m=get(MK)||{};m[e.target.dataset.m]=e.target.value;put(MK,m)}});
+$('login').onsubmit=async e=>{e.preventDefault();key=$('pw').value;const b=e.target.querySelector('button');b.disabled=true;try{await loadT();$('pw').value=''}catch(x){toast(/NOAUTH/.test(x.message)?'비밀번호가 맞지 않습니다.':x.message,true)}b.disabled=false};
+$('re').onclick=async()=>{try{await loadT();toast('새로 불러왔습니다.')}catch(x){toast(x.message,true)}};
+const text=()=>{const memo=get(MK)||{};return `아래 학생들의 소감문을 바탕으로 생활기록부 동아리활동 특기사항을 써 주세요.
+
+[활동] 2026년 12월 29일. 장미전쟁 관련 영상을 보고, 장미전쟁을 다룬 전략 보드게임과 웹게임을 한 뒤 토너먼트를 함. 다음 차시에는 두 팀으로 나누어 각각 미국 탐험, 영국 탐험 영어 교육용 보드게임을 함.
+
+[조건]
+1. 소감문과 관찰 메모에 있는 사실만 쓰고, 없는 내용은 지어내지 말 것
+2. 학생마다 한글 500자(1,500바이트) 이내, 명사형 종결(~함, ~임)
+3. 활동 내용 다음에 그 활동에서 드러난 역량에 대한 교사의 평가를 넣을 것
+4. 학생들끼리 6어절 이상 같은 표현이 이어지지 않게 할 것
+5. '성적', '평가', '점수' 같은 말은 다른 표현으로 바꾸고, 회사명·상품명·사이트명은 쓰지 말 것
+6. 토너먼트 결과는 수상처럼 쓰지 말고 전략과 태도 중심으로 쓸 것
+7. 학생 이름 옆에 번호를 함께 표시할 것(예: 23번 정성우)
+
+[학생 소감문 ${R.length}명]
+${R.map(s=>`\n■ ${s.g}학년 ${s.c}반 ${s.no}번 ${s.name} (${s.team||''}, 토너먼트 ${s.res||''})\n${Q.map(([k,l])=>`- ${l} ${s[k]||'(없음)'}`).join('\n')}${memo[s.id]?`\n- 선생님 관찰 메모: ${memo[s.id]}`:''}`).join('\n')}`};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(text());toast('복사했습니다. Claude 대화창에 붙여 넣으세요.')}catch{toast('복사가 안 됩니다. 엑셀용 파일을 받아 올려 주세요.',true)}};
+$('csv').onclick=()=>{const memo=get(MK)||{},c=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},L=[['학년','반','번호','이름','팀','토너먼트',...Q.map(q=>q[1]),'선생님 관찰 메모'],...R.map(s=>[s.g,s.c,s.no,s.name,s.team,s.res,...Q.map(q=>s[q[0]]),memo[s.id]])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}));a.download='동아리_소감문.csv';a.click()};
+const route=()=>{const t=location.hash==='#teacher';$('teacher').hidden=!t;$('student').hidden=t;
+  // 위퀴즈 선생님 모드로 들어가 둔 기기에서는 비밀번호를 다시 묻지 않는다
+  let k='';try{k=localStorage.getItem('wq_tk')||''}catch{}if(t&&k&&!R.length){key=k;loadT().catch(()=>{key=''})}};addEventListener('hashchange',route);route();
+}
+</script></body></html>

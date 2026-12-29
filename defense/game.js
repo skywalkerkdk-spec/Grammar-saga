@@ -51,7 +51,7 @@ ninja:{n:'커닝 닌자',hp:70,sp:58,g:11,t:'은신',x:'주기적으로 투명�
 parrot:{n:'수다쟁이 앵무새',hp:90,sp:46,g:15,m:.3,fly:1,t:'응원',x:'주변 적을 30% 빠르게 만듭니다. 먼저 잡으세요.'},
 faker:{n:'꾀병 환자',hp:115,sp:42,g:13,t:'회복',x:'잠시라도 안 맞으면 체력이 빠르게 차오릅니다.'},
 zombie:{n:'미루기 좀비',hp:95,sp:38,g:13,t:'부활',x:'쓰러져도 체력 절반으로 한 번 더 일어납니다.'},
-alarm:{n:'알람시계',hp:85,sp:56,g:12,p:.5,noslow:1,nostop:1,t:'정지 무시',x:'재우기, 멈춤, 종 치기, 감속이 모두 안 통합니다.'},
+alarm:{n:'알람시계',hp:85,sp:56,g:12,p:.5,noslow:1,nostop:1,t:'정지 무시',x:'재우기, 멈춤, 종소리, 감속이 모두 안 통합니다.'},
 locker:{n:'사물함 골렘',hp:250,sp:26,g:24,p:.4,m:.4,t:'철벽',x:'체력이 많고 물리와 마법을 모두 막습니다. 먹물 붓이 도움이 됩니다.'},
 boss:{n:'중간고사 대마왕',hp:1000,sp:27,g:120,p:.55,boss:1,t:'소환',x:'첫 번째 보스. 9초마다 졸음 몬스터를 불러냅니다.'},
 witch:{n:'수행평가 마녀',hp:950,sp:28,g:130,m:.5,boss:1,t:'치유',x:'두 번째 보스. 7초마다 주변 적의 체력을 채워 줍니다.'},
@@ -161,7 +161,7 @@ function ui(){if(!G)return;const B=$('bar');B.textContent='';document.body.class
   if(!G.on)btn(`웨이브 ${G.wave+1} 시작`,'go',{},()=>{nextWave()});
   if(quizOn())btn(`학교 퀴즈 풀기<small>맞히면 자금 +30, ${G.qz}번 남음</small>`,'q',{},ask);
   if(!G.on)btn('몬스터 도감<small>특성 보기</small>','',{},book);const sk=(k,n,t,fn,cd)=>btn(`${n}<small></small>`,'',{s:k,t},()=>{if(G.cd[k]>0||!G.on)return;G.cd[k]=cd;fn();ui()});
-  sk('bell','9:33 종 치기','4초 동안 모두 멈춤',()=>{G.freeze=4;chime();say('딩동댕동! 모두 멈춰!')},45);
+  sk('bell','종소리','4초 동안 모두 멈춤',()=>{G.freeze=4;chime();say('딩동댕동! 모두 멈춰!')},45);
   sk('wind','팔공산 눈바람','전체 피해와 감속',()=>{G.wind=1.6;for(const e of G.foes){hurt(e,FOE[e.k].boss?e.max*.08:e.max*.3);e.slow=4;e.sf=.5}beep(900,1.2,'sawtooth',.03,120);say('팔공산 눈바람이 몰아칩니다!')},60);
   sk('lunch','급식 시간','생명 +2, 자금 +40',()=>{G.life=Math.min(G.max,G.life+2);G.gold+=40;tune([784,988,1175],.09);say('든든하게 먹고 힘내기!')},75)}
  hud()}

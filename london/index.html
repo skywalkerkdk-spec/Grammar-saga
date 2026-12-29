@@ -75,7 +75,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:7px 6px;te
 <li><b>힌트</b>: 엽서에서 얻습니다. 보기 두 개를 지우거나 쓰는 문제의 도움말을 봅니다.</li>
 <li><b>끝</b>: 시간이 다 되면 모두 같은 횟수를 한 뒤 끝납니다. 점수는 상금 + 카드 수 × 10 + 멀리 간 순서 보너스(30, 20, 10점)입니다.</li></ul><div class="acts"><button class="btn" data-close>닫기</button></div></div></div></dialog>
 <dialog id="end"><div class="box"><div class="pad"><h2 id="win" style="font-size:42px;text-align:center;color:var(--red)"></h2><table id="tb"></table><div class="acts"><button class="btn" id="again">새 게임</button><button class="btn w" id="copy">여행 기록 복사</button></div><div id="rev"></div></div></div></dialog>
-<script src="data.js?v=2"></script><script src="info.js?v=2"></script><script src="icons.js"></script>
+<script src="data.js?v=2"></script><script src="info.js?v=3"></script><script src="icons.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='london-trip-v1',COL=['#d9203c','#1f6fc2','#23894b','#b86a00','#7b3fb5','#0e8791'],PRIZE={1:20,2:30,3:50},CN={start:'히드로 공항',tube:'지하철역',tea:'티타임',cruise:'템스 유람선',uk:'영국 퀴즈',post:'엽서'};
@@ -168,7 +168,7 @@ function ask(ref,i,prize,opts,out,sec,st){ // {ok, pick}
   });
 }
 const press=(box,list)=>new Promise(r=>{$(box).innerHTML=list.map(([t,w],i)=>`<button class="btn ${w?'w':''}" data-b="${i}">${t}</button>`).join('');$(box).onclick=e=>{const b=e.target.closest('[data-b]');if(b){$(box).onclick=null;$(box).innerHTML='';r(+b.dataset.b)}}});
-const url=(k,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(INFO[k].f)+'?width='+w,photo=(k,w,link)=>`${svg(k)}<img alt="${PLACES[k].k} 사진" src="${url(k,w)}" onerror="this.remove()">${link?`<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(INFO[k].f)}">사진: ${esc(INFO[k].by)}, ${INFO[k].li}, Wikimedia Commons</a>`:''}`;
+const url=k=>'photo/'+k+'.jpg',photo=(k,w,link)=>`${svg(k)}<img alt="${PLACES[k].k} 사진" src="${url(k,w)}" ${k==="holmes"?"style=\"object-position:50% 88%\"":""} onerror="this.remove()">${link?`<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(INFO[k].f)}">사진: ${esc(INFO[k].by)}, ${INFO[k].li}, Wikimedia Commons (크기 조정)</a>`:''}`;
 async function info(k,btn){
   $('ip').innerHTML=photo(k,960,1);$('ik').textContent=PLACES[k].k;$('il').textContent=PLACES[k].e;$('is').textContent=INFO[k].s;$('ie').textContent=INFO[k].en;$('info').firstElementChild.scrollTop=0;$('info').showModal();$('ik').focus({preventScroll:true});
   const say=window.speechSynthesis;

@@ -199,7 +199,7 @@ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v)
 for(const[id,f]of Object.entries({zi:()=>zoom(.975),zo:()=>zoom(1.026),rl:()=>turn(-.035),rr:()=>turn(.035),ml:()=>pan(13,0),mr:()=>pan(-13,0)})){let h=0;const b=$(id),stop=()=>{clearInterval(h);h=0};b.addEventListener('pointerdown',e=>{stop();for(let i=0;i<6;i++)f();h=setInterval(f,16)});for(const v of['pointerup','pointerleave','pointercancel','blur'])b.addEventListener(v,stop);b.addEventListener('click',e=>{if(e.detail===0)for(let i=0;i<10;i++)f()})}
 $('see').onclick=()=>{see=!see;$('see').setAttribute('aria-pressed',see);world.bmat.transparent=see;world.bmat.opacity=see?.28:1;world.bmat.depthWrite=!see;world.bmat.needsUpdate=true};
 $('bSpd').onclick=()=>{speed=speed%3+1;$('bSpd').textContent=speed+'배속'};
-const pz=()=>{if(!G||G.over||!$('quiz').hidden)return;paused=!paused;$('bPause').textContent=paused?'계속':'멈춤'};$('bPause').onclick=pz;
+const pz=()=>{if(!G||G.over||!$('quiz').hidden||!$('loadbox').hidden)return;paused=!paused;$('bPause').textContent=paused?'계속':'멈춤'};$('bPause').onclick=pz;
 $('bSnd').onclick=()=>{if(snd&&musOn)musOn=false;else if(snd)snd=false;else snd=musOn=true;$('bSnd').textContent=snd?(musOn?'소리 켬':'음악 끔'):'소리 끔';tuneIn()};
 addEventListener('keydown',e=>{if(e.key==='Escape'){sel=null;ui()}if(e.key==='p')pz();const k={ArrowLeft:()=>turn(-.2),ArrowRight:()=>turn(.2),ArrowUp:()=>{D.p-=.1;lim()},ArrowDown:()=>{D.p+=.1;lim()},'+':()=>zoom(.87),'=':()=>zoom(.87),'-':()=>zoom(1.15),a:()=>pan(60,0),d:()=>pan(-60,0),w:()=>pan(0,60),s:()=>pan(0,-60)}[e.key];if(k&&G){e.preventDefault();k()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.on&&!paused)pz()});
@@ -214,6 +214,20 @@ $('eC').onclick=()=>{G.over=false;G.endless=true;paused=false;$('end').hidden=tr
 const hud0=()=>{$('hL').textContent=$('hG').textContent=$('hW').textContent='-'};hud0();
 function boot(d){if(d&&d.tw){Object.assign(opt,d.opt);G=fresh();Object.assign(G,{gold:d.gold,life:d.life,wave:d.wave,endless:d.endless,right:d.right,tried:d.tried,kills:d.kills,cd:d.cd,tw:d.tw.filter(t=>t[1]<SLOTS.length).map(([k,s,lv,paid])=>({k,s,lv,paid,cd:0,kick:0}))});$('title').hidden=true;paused=false;view('front');keep();ui();musKind='';addEventListener('pointerdown',()=>{if(!musKind)song(G?.on&&G.wave%5===0?'boss':'battle')},{once:true})}}
 new ResizeObserver(fit).observe($('wrap'));fit();view('front');Object.assign(C,D);requestAnimationFrame(loop);
+// ---- 관리자 모드: 주소 끝에 #admin 을 붙이면 켜진다 ----
+const isAdmin=()=>location.hash==='#admin';
+const saves=()=>store.get('saves')||[];
+function adminUI(){$('adm').hidden=!isAdmin();$('admT').hidden=!isAdmin()}
+function doSave(){if(!G||G.over){say('진행 중인 게임이 없습니다');return}if(!G.on)keep();if(!saved){say('저장하지 못했습니다');return}
+ const L=[{t:Date.now(),...saved},...saves()].slice(0,8);store.set('saves',L);if((saves()[0]||{}).t!==L[0].t){say('이 브라우저에서는 저장할 수 없습니다');return}
+ say(G.on?`저장했습니다 (웨이브 ${saved.wave+1} 시작 전 상태)`:`저장했습니다 (웨이브 ${saved.wave+1} 시작 전)`);tune([784,1047],.08)}
+let lp=false;function openLoad(){if($('loadbox').hidden){lp=paused;paused=true}const el=$('svl');el.textContent='';const L=saves();if(!L.length)el.textContent='저장한 게임이 없습니다.';
+ L.forEach((d,i)=>{const r=document.createElement('div'),a=document.createElement('button'),x=document.createElement('button'),w=new Date(d.t);r.className='sv';a.textContent=`웨이브 ${d.wave+1} 시작 전, 생명 ${d.life}, 자금 ${Math.floor(d.gold)}, 유닛 ${d.tw.length}개 (${d.opt.d}, ${w.getMonth()+1}/${w.getDate()} ${w.getHours()}:${String(w.getMinutes()).padStart(2,'0')})`;x.textContent='삭제';
+  a.onclick=()=>{$('loadbox').hidden=true;$('end').hidden=true;song('');sel=null;boot(d);$('bPause').textContent='멈춤';song('battle');say('불러왔습니다')};x.onclick=()=>{store.set('saves',saves().filter((_,k)=>k!==i));openLoad()};r.append(a,x);el.append(r)});$('loadbox').hidden=false}
+$('aSave').onclick=doSave;$('aLoad').onclick=$('admT').onclick=openLoad;$('svx').onclick=()=>{$('loadbox').hidden=true;paused=G?lp:paused};
+$('aGold').onclick=()=>{if(!G||G.over)return;G.gold+=1000;if(!G.on)keep();ui()};
+$('aSkip').onclick=()=>{if(!G||G.over)return;sel=null;if(G.on){G.queue=[];G.foes=[];G.shots=[];if(paused)pz()}else{G.wave++;G.gold+=30+G.wave*6+55;keep();say(`웨이브 ${G.wave}을 건너뛰었습니다`)}ui()};
+addEventListener('hashchange',adminUI);adminUI();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>saved||{});hot?.ready?hot.ready(boot):boot(hot?.data);
 window.gsTest={get mus(){return[musKind,mus?.src,mus?.paused,mus?.currentTime,mus?.error?.code]},song,setPick(k){pick=k;ui()},view,D,scr,SLOTS,ren,get G(){return G},step,TOW,UP,nextWave,start,opt,sel(i){sel=i;ui()},ui,pause(v){paused=v}};
 }

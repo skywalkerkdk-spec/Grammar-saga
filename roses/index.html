@@ -95,7 +95,7 @@ dialog::backdrop{background:rgba(8,20,25,.8)}
 </style>
 <dialog id="menu" aria-label="시작 화면"><div id="cover"><svg class="a"><use href="#rose"/></svg><svg class="b"><use href="#rose"/></svg><svg class="k"><use href="#kr"/></svg></div>
 <div id="go"><h1>두 장미의 왕관</h1><div class="row"><button class="big r" id="pvp">둘이 마주 앉아 하기</button></div>
-<div class="row"><span>컴퓨터와 대전</span><button class="big" data-lv="0">쉬움</button><button class="big" data-lv="1">보통</button><button class="big" data-lv="2">어려움</button></div>
+<div class="row"><span>컴퓨터와 대전</span><button class="big" data-lv="0">쉬움</button><button class="big" data-lv="1">보통</button><button class="big" data-lv="2">어려움</button><button class="big r" data-lv="3">최강</button></div><p>최강은 컴퓨터가 영웅 카드를 2장 더 갖고 시작합니다.</p>
 <button id="resume" style="min-height:44px;text-decoration:underline">하던 게임으로 돌아가기</button></div></dialog>
 <dialog id="rules"><div class="box"><h2>규칙</h2><p>왕관을 움직여 내 장미로 땅을 넓게 이으면 이깁니다. 차례마다 하나를 합니다.</p><ul>
 <li><b>카드 쓰기:</b> 화살표 방향으로 숫자만큼 왕관을 옮기고 그 칸에 내 장미를 놓습니다. 빈칸으로만 갈 수 있고, 지나가는 칸은 상관없습니다.</li>
@@ -105,10 +105,12 @@ dialog::backdrop{background:rgba(8,20,25,.8)}
 <p><b>점수:</b> 가로세로로 이어진 땅마다 칸 수 × 칸 수입니다. 5칸짜리 하나는 25점, 1칸짜리 다섯은 5점입니다. 대각선은 이어지지 않습니다.</p>
 <p><b>끝:</b> 장미 52개를 다 놓거나 두 사람이 잇달아 할 것이 없으면 끝납니다. 동점이면 장미가 많은 쪽이 이깁니다.</p><button class="big r" data-close>닫기</button></div></dialog>
 <dialog id="end"><div class="box"><h2 id="who"></h2><div class="res" id="res"></div><div class="row"><button class="big r" id="again">한 판 더</button><button class="big" data-close>판 보기</button></div></div></dialog>
-<script src="engine.js"></script>
+<script src="engine.js?v=3"></script>
 <script>
 {
 const E=Engine,$=i=>document.getElementById(i),KEY='two-roses-v1',NAME=['붉은 장미','흰 장미'];
+// 컴퓨터의 수 읽기는 별도 작업자에서 해서 화면이 멈추지 않게 한다
+let ask=0,brain=null;try{brain=new Worker('engine.js?v=3')}catch{}
 let G=null,sel=-1,hero=false,timer=0,art={};
 const use=(n)=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
 // art 폴더에 같은 이름의 파일이 있으면 임시 그림 대신 쓴다
@@ -126,7 +128,7 @@ function side(p){
   el.classList.toggle('wait',!my);el.classList.toggle('flip',!!flip);
   const [hi,hs]=pic('hero-'+col,'hero');
   const msg=s.over?'게임 끝':G.note&&G.note.p===p?G.note.t:!my?'':busy()?'생각하는 중':sel>=0?(ms.find(m=>m.i===sel)?.hero?(hero?'금색 칸을 누르면 빼앗습니다':'빼앗으려면 영웅 카드를 누르세요'):'금색 칸을 누르세요'):hero?'"영웅" 표시가 있는 카드를 고르세요':ms.some(m=>!m.draw)?'카드를 고르세요':'쓸 카드가 없습니다. 한 장 뽑으세요';
-  let h=`<div class="info"><b>${p&&ai()?'컴퓨터':NAME[p]}</b><span class="pt"><small>현재 점수</small> ${E.score(s.b,p)}점</span><button class="hs ${my&&hero?"on":""}" data-hero ${my&&!busy()&&s.heroes[p]?"":"disabled"} aria-pressed="${my&&hero}"><em>영웅 카드 ${s.heroes[p]}장</em>${[0,1,2,3].map(i=>`<i class="${i<s.heroes[p]?'':'used'}" ${hs}>${hi}</i>`).join('')}</button><span class="msg" aria-live="polite">${msg}</span></div><div class="hand">`;
+  let h=`<div class="info"><b>${p&&ai()?'컴퓨터':NAME[p]}</b><span class="pt"><small>현재 점수</small> ${E.score(s.b,p)}점</span><button class="hs ${my&&hero?"on":""}" data-hero ${my&&!busy()&&s.heroes[p]?"":"disabled"} aria-pressed="${my&&hero}"><em>영웅 카드 ${s.heroes[p]}장</em>${Array.from({length:Math.max(4,s.heroes[p])},(_,i)=>i).map(i=>`<i class="${i<s.heroes[p]?'':'used'}" ${hs}>${hi}</i>`).join('')}</button><span class="msg" aria-live="polite">${msg}</span></div><div class="hand">`;
   for(let i=0;i<5;i++){
     const c=hand[i];
     if(c===undefined){h+='<span class="card none"></span>';continue}
@@ -162,16 +164,22 @@ function play(m){
   E.apply(G.s,m);sel=-1;hero=false;next();
 }
 function next(){
-  clearTimeout(timer);save();draw();
+  clearTimeout(timer);ask++;save();draw();
   const s=G.s;
   if(s.over){timer=setTimeout(finish,900);return}
   if($('menu').open)return;
   if(!E.moves(s).length){timer=setTimeout(()=>play({pass:true}),1100);return}
   if(busy())timer=setTimeout(()=>{
-    const m=E.think(s,G.level);
-    if(m.draw)return play(m);
-    sel=m.i;draw();timer=setTimeout(()=>play(m),750);
-  },650);
+    const id=++ask,go=m=>{
+      if(id!==ask||G.s!==s||!busy()||$('menu').open)return;
+      if(m.draw||m.pass)return play(m);
+      sel=m.i;draw();timer=setTimeout(()=>play(m),750);
+    };
+    if(!brain)return go(E.think(s,G.level));
+    brain.onmessage=e=>{if(e.data.id===ask)go(e.data.m)};
+    brain.onerror=()=>{brain=null;go(E.think(s,G.level))};
+    brain.postMessage({id,s,level:G.level});
+  },450);
 }
 function finish(){
   const s=G.s,w=E.winner(s);
@@ -179,8 +187,8 @@ function finish(){
   $('res').innerHTML=[0,1].map(p=>`<div>${p&&ai()?'컴퓨터':NAME[p]}<strong>${E.score(s.b,p)}점</strong>가장 큰 땅 ${E.lands(s.b,p)[0]||0}칸<br>땅 ${E.lands(s.b,p).length}곳, 장미 ${s.b.filter(v=>v===p+1).length}개</div>`).join('');
   if(!$('end').open)$('end').showModal();
 }
-function start(level){const first=G&&G.level===level?1-G.first:0;G={level,first,s:E.create(first),hist:[],note:null};sel=-1;hero=false;if($('menu').open)$('menu').close();next()}
-function menu(){clearTimeout(timer);sel=-1;hero=false;$('resume').hidden=!G||G.s.over;$('menu').showModal()}
+function start(level){const first=G&&G.level===level?1-G.first:0;G={level,first,s:E.create(first,level===3?2:0),hist:[],note:null};sel=-1;hero=false;if($('menu').open)$('menu').close();next()}
+function menu(){clearTimeout(timer);ask++;sel=-1;hero=false;$('resume').hidden=!G||G.s.over;$('menu').showModal()}
 
 for(const p of [0,1])$('s'+p).addEventListener('click',e=>{
   if(!G||G.s.turn!==p||busy())return;

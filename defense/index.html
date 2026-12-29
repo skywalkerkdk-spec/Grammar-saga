@@ -30,7 +30,7 @@ h1,h2,.j,button{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
 #bar button.go{background:var(--red);color:#fff;font-size:20px;min-width:150px}
 #bar button.q{background:#ffd23e}
 #bar .t{align-self:center;max-width:300px;font-size:15px}
-em{font-style:normal;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:12px;border-radius:5px;padding:1px 5px;color:#fff;white-space:nowrap}em.p{background:#b85a00}em.m{background:#7335c9}em.s{background:#127a4b}.card em{font-size:14px}#bar .next{width:300px;max-width:none;font-size:14px;line-height:1.5}#bar .next span{white-space:nowrap;margin-right:8px;display:inline-block}
+em{font-style:normal;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:12px;border-radius:5px;padding:1px 5px;color:#fff;white-space:nowrap}em.p{background:#b85a00}em.m{background:#7335c9}em.s{background:#127a4b}em.t2{background:#4b5b68}.bk{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:14px;line-height:1.5}.bk canvas{width:72px;height:72px;border-radius:12px;flex:none}.bk b{font:18px Jua,'Noto Sans KR',sans-serif}.bk span{color:#6a5a2c}#bkl{max-height:60vh;overflow:auto}.card em{font-size:14px}#bar .next{width:380px;max-width:none;font-size:14px;line-height:1.5}#bar .next span{white-space:nowrap;margin-right:8px;display:inline-block}
 #bar{min-height:110px}#bar .info{width:330px;max-width:none;font-size:14px;line-height:1.4}#bar .info i{font:normal 14px 'Noto Sans KR',sans-serif;color:#ffd23e}#bar .info span{white-space:nowrap;margin-right:6px}
 .row[hidden]{display:none}.ul{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:min(600px,100%)}#bar button.u{min-width:0;min-height:44px;padding:2px 4px;font-size:15px;line-height:1.15}#bar button.u.on{background:#ffd23e;box-shadow:inset 0 0 0 3px #dc402a}#bar button.u.poor{opacity:.6}#bar button.x{min-width:60px}#bar button.go small{color:#fff}
 #bar .t b{font:20px 'Jua','Noto Sans KR',sans-serif;display:block}
@@ -72,14 +72,16 @@ em{font-style:normal;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-
 <div class="row" id="oD"><span>난이도</span></div>
 <div class="row" id="oQ"><span>학교 퀴즈</span></div>
 <button class="big" id="bStart">등교 시작</button>
+<button class="big" id="bBook" style="background:#2f6fc4;min-height:48px;font-size:19px">몬스터 도감</button>
 <button class="big" id="admT" style="background:#35454f" hidden>관리자: 저장한 게임 불러오기</button>
 <p style="margin:10px 0 0;font-size:14px"><span id="best"></span> 제작 Mr.KANG</p>
 </div></div>
 <div class="ov" id="quiz" hidden><div class="card"><h2 id="qh">학교 퀴즈</h2><p id="qs"></p><div id="opts"></div><p id="qe" aria-live="polite"></p><button class="big" id="qx">돌아가기</button></div></div>
+<div class="ov" id="book" hidden style="z-index:6"><div class="card"><h2>몬스터 도감</h2><div id="bkl"></div><button class="big" id="bkx" style="background:#35454f">닫기</button></div></div>
 <div class="ov" id="loadbox" hidden style="z-index:6"><div class="card"><h2>저장한 게임</h2><div id="svl"></div><button class="big" id="svx" style="background:#35454f">닫기</button></div></div>
 <div class="ov" id="end" hidden><div class="card"><h1 id="eh"></h1><p id="ep"></p><button class="big" id="eC">무한 모드로 계속</button><button class="big" id="eR" style="background:#35454f">처음부터 다시</button></div></div>
-<script src="quiz.js?v=10"></script>
+<script src="quiz.js?v=11"></script>
 <script src="three.min.js"></script>
-<script src="scene.js?v=10"></script>
-<script src="game.js?v=10"></script>
+<script src="scene.js?v=11"></script>
+<script src="game.js?v=11"></script>
 </body></html>

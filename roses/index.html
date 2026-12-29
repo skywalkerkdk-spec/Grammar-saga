@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>두 장미의 왕관</title>
+<meta name="claude:search" content="태블릿에서 하는 2인용 영토 전략 보드게임. 방향 카드로 왕관을 움직여 붉은 장미와 흰 장미가 9x9 판의 땅을 차지한다. 한 기기로 마주 앉아 두거나 컴퓨터와 세 단계 난이도로 대전한다. 장미 전쟁을 소재로 한 추상 전략 게임, two-player area control board game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{--red:#b3122e;--red2:#7d0a20;--white:#f6eef0;--ink:#2a1620;--night:#17343d;--cell:#23505b;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--night);color:#fff;font:16px/1.45 "IBM Plex Sans KR",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:"Song Myung",serif;font-weight:400;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="rose" viewBox="-50 -50 100 100"><g id="pet" fill="currentColor" stroke="var(--line)" stroke-width="3"><circle cy="-26" r="19"/><circle cy="-26" r="19" transform="rotate(72)"/><circle cy="-26" r="19" transform="rotate(144)"/><circle cy="-26" r="19" transform="rotate(216)"/><circle cy="-26" r="19" transform="rotate(288)"/></g><use href="#pet" transform="rotate(36) scale(.56)"/><circle r="8" fill="#f2c14e" stroke="var(--line)" stroke-width="3"/></symbol>
+<symbol id="kr" viewBox="0 0 100 100"><path d="M12 74 6 30l24 18L50 14l20 34 24-18-6 44z" fill="#f2c14e" stroke="#5b3a06" stroke-width="5" stroke-linejoin="round"/><path d="M12 74h76v13H12z" fill="#d99a1f" stroke="#5b3a06" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="60" r="7" fill="#b3122e"/></symbol>
+<symbol id="arrow" viewBox="0 0 100 100"><path d="M50 6 84 46H63v46H37V46H16z" fill="currentColor"/></symbol>
+<symbol id="hero" viewBox="0 0 100 100"><path d="M50 6 88 20v28c0 24-16 38-38 47C28 86 12 72 12 48V20z" fill="currentColor"/><path d="M50 22v50M34 36h32" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/></symbol>
+</defs></svg>
+<style>
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.side{padding:10px 16px 12px;display:flex;flex-direction:column;gap:8px;align-items:center;transition:opacity .3s}
+.side.red{background:var(--red) var(--art-panel-red,none) center/cover;--line:#5c0616;color:#fff}
+.side.white{background:var(--white) var(--art-panel-white,none) center/cover;--line:#a98792;color:var(--ink)}
+.side.wait .hand{opacity:.6}
+.side.flip{transform:rotate(180deg)}
+.info{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;justify-content:center;width:100%}
+.info b{font:400 24px/1.1 "Song Myung",serif}
+.pt{font-weight:700;font-size:34px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pt small{font-size:15px;font-weight:600;vertical-align:middle}
+.hs{display:flex;gap:3px;align-items:center}.hs{min-height:44px;padding:2px 10px;border-radius:10px;border:2px solid currentColor}.hs:disabled{border-color:transparent;cursor:default}.hs.on{background:var(--gold);color:#2a1620;border-color:var(--gold)}.hs em{font-style:normal;font-weight:600;margin-right:4px;white-space:nowrap}.card u{position:absolute;inset:auto 0 0;background:var(--gold);color:#2a1620;font-size:13px;font-weight:700;line-height:1.45;text-align:center;text-decoration:none;border-radius:0 0 9px 9px}.hs i{width:30px;height:34px;display:block;background:center/contain no-repeat}.hs svg{width:100%;height:100%}.hs .used{opacity:.22}
+.msg{flex-basis:100%;text-align:center;min-height:23px;font-weight:600}
+.hand{display:grid;grid-template-columns:repeat(6,minmax(0,84px));gap:8px;justify-content:center;width:100%}
+.card{aspect-ratio:5/7;border-radius:9px;background:#fff var(--art-card,none) center/100% 100%;color:#1d3f49;display:grid;place-items:center;align-content:center;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.35);transition:transform .15s}
+.card svg{width:52%;aspect-ratio:1}.card span{font:700 clamp(17px,3vw,25px)/1.1 "IBM Plex Sans KR"}
+.card:disabled{cursor:default}.card.no{filter:brightness(.62) saturate(.4)}
+.card.on{transform:translateY(-8px);box-shadow:0 0 0 4px var(--gold),0 11px 0 rgba(0,0,0,.3)}
+.card.none{background:none;border:2px dashed currentColor;opacity:.3;box-shadow:none;color:inherit}
+.card.draw{background:var(--night) var(--art-card-back,none) center/100% 100%;color:#fff;font-weight:700;font-size:14px;line-height:1.25;text-align:center}
+.card.draw small{font-size:13px;font-weight:400}.card.draw:disabled{opacity:.4}
+</style>
+<main id="app">
+<section class="side white" id="s1" aria-label="흰 장미"></section>
+<style>
+#mid{min-height:0;display:flex;flex-direction:column;padding:10px 12px 6px;gap:6px;background:var(--night) var(--art-table,none) center/cover}
+#fit{flex:1 1 0;min-height:0;grid-template:minmax(0,1fr)/minmax(0,1fr);container-type:size;display:grid;place-items:center}
+#board{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));gap:2px;padding:2.2%;border-radius:10px;background:#0d2229 var(--art-board,none) center/100% 100%}
+.c{position:relative;min-height:0;background:var(--cell);border-radius:3px;display:grid;place-items:center;cursor:default}
+.haveboard .c{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.42)}
+.c.r{background:#7d0a20;--line:#4d0412;color:#f0405e}.c.w{background:#b9a3ab;--line:#a98792;color:#fff}
+.c .st{position:absolute;inset:7%;background:center/contain no-repeat;border-radius:50%}
+.c .st svg{width:100%;height:100%;display:block}
+.c.go{cursor:pointer;box-shadow:inset 0 0 0 4px var(--gold);animation:p 1s infinite alternate}
+.c.need{box-shadow:inset 0 0 0 3px #fff}.c.hint::after{content:"";position:absolute;width:22%;height:22%;border-radius:50%;background:var(--gold)}
+.c.go.h::after{content:"영웅";position:absolute;inset:auto 0 0;font-size:13px;font-weight:700;line-height:1.3;text-align:center;background:var(--gold);color:#2a1620}
+@keyframes p{to{box-shadow:inset 0 0 0 7px var(--gold)}}
+#crown{position:absolute;width:9.5%;height:9.5%;transform:translate(-50%,-50%);transition:left .45s,top .45s;pointer-events:none;background:center/contain no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+#crown svg{width:100%;height:100%}
+#bar{display:flex;gap:4px 8px;justify-content:center;align-items:center}
+#bar button{min-height:44px;padding:0 14px;border-radius:8px;background:rgba(255,255,255,.13)}#bar button:disabled{opacity:.4}
+#left{padding:0 8px;white-space:nowrap}
+@media(orientation:landscape){
+#app{grid-template:minmax(0,1fr)/minmax(180px,1fr) min(100vh,58vw) minmax(180px,1fr)}
+#app>.side{justify-content:flex-end;padding:18px 14px}
+.hand{grid-template-columns:repeat(3,minmax(0,92px))}
+.info{flex-flow:column nowrap}.hs{flex-wrap:wrap;justify-content:center;max-width:100%}.hs em{flex-basis:100%;text-align:center;margin:0}.msg{flex-basis:auto}
+#app>.side:not(.flip)#s1{justify-content:flex-start}}
+@media(orientation:landscape) and (max-height:480px){.pt{font-size:22px}.hand{grid-template-columns:repeat(3,minmax(0,52px))}.card span{font-size:15px}.info b{font-size:19px}.card.draw{font-size:13px}.card.draw small{display:none}}
+@media(orientation:portrait) and (max-width:500px){.hand{gap:5px}.side{padding:8px}#left{font-size:14px}#bar button{padding:0 10px}.c.go.h::after{font-size:11px}.card.draw small{display:none}}
+</style>
+<section id="mid"><div id="fit"><div id="board"></div></div>
+<div id="bar"><span id="left"></span><button id="undo">무르기</button><button id="help">규칙</button><button id="new">새 게임</button></div></section>
+<section class="side red" id="s0" aria-label="붉은 장미"></section>
+</main>
+<style>
+dialog{border:0;padding:0;color:#fff;background:none;max-width:none;max-height:none}
+dialog::backdrop{background:rgba(8,20,25,.8)}
+#menu{width:100%;height:100%;background:var(--night)}
+#menu[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#cover{background:linear-gradient(100deg,var(--red) 50%,var(--white) 50.2%);position:relative;overflow:hidden}
+#cover>svg{position:absolute;width:min(74vh,62vw);aspect-ratio:1;top:50%;translate:-50% -50%}
+#cover .a{left:20%;color:#dd2c4c;--line:#7d0a20}#cover .b{left:80%;color:#fff;--line:#c9a9b3}#cover .k{left:50%;width:min(30vh,30vw)}
+.haveart #cover{background:var(--art-cover) center/cover}.haveart #cover>svg{display:none}
+@media(orientation:portrait){.haveart #menu[open]{grid-template-rows:auto auto;align-content:center}.haveart #cover{aspect-ratio:8/5}}
+#go{padding:22px 16px 26px;text-align:center;display:grid;gap:14px;justify-items:center}
+#go h1{font-size:clamp(36px,7vw,52px)}#go p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.big{min-height:52px;padding:0 22px;border-radius:10px;font-weight:700;background:var(--white);color:var(--ink)}.big.r{background:var(--red);color:#fff}
+.box{width:min(560px,92vw);max-height:88vh;overflow:auto;background:var(--white);color:var(--ink);border-radius:14px;padding:24px}
+.box h2{font-size:34px;margin-bottom:12px}.box li{margin:7px 0}.box ul{padding-left:20px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.res div{padding:14px;border-radius:10px;background:var(--red);color:#fff}.res div+div{background:#fff;color:var(--ink)}.res strong{display:block;font-size:40px;line-height:1.1}
+</style>
+<dialog id="menu" aria-label="시작 화면"><div id="cover"><svg class="a"><use href="#rose"/></svg><svg class="b"><use href="#rose"/></svg><svg class="k"><use href="#kr"/></svg></div>
+<div id="go"><h1>두 장미의 왕관</h1><div class="row"><button class="big r" id="pvp">둘이 마주 앉아 하기</button></div>
+<div class="row"><span>컴퓨터와 대전</span><button class="big" data-lv="0">쉬움</button><button class="big" data-lv="1">보통</button><button class="big" data-lv="2">어려움</button></div>
+<button id="resume" style="min-height:44px;text-decoration:underline">하던 게임으로 돌아가기</button></div></dialog>
+<dialog id="rules"><div class="box"><h2>규칙</h2><p>왕관을 움직여 내 장미로 땅을 넓게 이으면 이깁니다. 차례마다 하나를 합니다.</p><ul>
+<li><b>카드 쓰기:</b> 화살표 방향으로 숫자만큼 왕관을 옮기고 그 칸에 내 장미를 놓습니다. 빈칸으로만 갈 수 있고, 지나가는 칸은 상관없습니다.</li>
+<li><b>영웅과 함께 쓰기:</b> 상대 장미가 있는 칸으로 가서 내 장미로 바꿉니다. "영웅" 표시가 뜬 카드를 고르고 영웅 카드를 누른 뒤 금색 칸을 누릅니다. 영웅 카드는 한 판에 4장입니다.</li>
+<li><b>카드 뽑기:</b> 손에 카드가 5장보다 적을 때 한 장 뽑습니다.</li>
+<li>할 수 있는 것이 없으면 자동으로 차례가 넘어갑니다.</li></ul>
+<p><b>점수:</b> 가로세로로 이어진 땅마다 칸 수 × 칸 수입니다. 5칸짜리 하나는 25점, 1칸짜리 다섯은 5점입니다. 대각선은 이어지지 않습니다.</p>
+<p><b>끝:</b> 장미 52개를 다 놓거나 두 사람이 잇달아 할 것이 없으면 끝납니다. 동점이면 장미가 많은 쪽이 이깁니다.</p><button class="big r" data-close>닫기</button></div></dialog>
+<dialog id="end"><div class="box"><h2 id="who"></h2><div class="res" id="res"></div><div class="row"><button class="big r" id="again">한 판 더</button><button class="big" data-close>판 보기</button></div></div></dialog>
+<script src="engine.js"></script>
+<script>
+{
+const E=Engine,$=i=>document.getElementById(i),KEY='two-roses-v1',NAME=['붉은 장미','흰 장미'];
+let G=null,sel=-1,hero=false,timer=0,art={};
+const use=(n)=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
+// art 폴더에 같은 이름의 파일이 있으면 임시 그림 대신 쓴다
+for(const f of ['cover.jpg','table.jpg','board.jpg','panel-red.jpg','panel-white.jpg','card.png','card-back.png','rose-red.png','rose-white.png','crown.png','hero-red.png','hero-white.png']){
+  const im=new Image,k=f.split('.')[0];
+  im.onload=()=>{art[k]=im.src;document.documentElement.style.setProperty('--art-'+k,`url("${im.src}")`);if(k==='cover')document.body.classList.add('haveart');if(k==='board')document.body.classList.add('haveboard');draw()};
+  im.src='art/'+f;
+}
+const pic=(k,n)=>art[k]?['',`style="background-image:url('${art[k]}')"`]:[use(n),''];
+const ai=()=>G&&G.level>=0, busy=()=>ai()&&G.s.turn===1;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
+
+function side(p){
+  const s=G.s,el=$('s'+p),my=s.turn===p&&!s.over,ms=my?E.moves(s):[],hand=s.hands[p],col=p?'white':'red',flip=p&&!ai();
+  el.classList.toggle('wait',!my);el.classList.toggle('flip',!!flip);
+  const [hi,hs]=pic('hero-'+col,'hero');
+  const msg=s.over?'게임 끝':G.note&&G.note.p===p?G.note.t:!my?'':busy()?'생각하는 중':sel>=0?(ms.find(m=>m.i===sel)?.hero?(hero?'금색 칸을 누르면 빼앗습니다':'빼앗으려면 영웅 카드를 누르세요'):'금색 칸을 누르세요'):hero?'"영웅" 표시가 있는 카드를 고르세요':ms.some(m=>!m.draw)?'카드를 고르세요':'쓸 카드가 없습니다. 한 장 뽑으세요';
+  let h=`<div class="info"><b>${p&&ai()?'컴퓨터':NAME[p]}</b><span class="pt"><small>현재 점수</small> ${E.score(s.b,p)}점</span><button class="hs ${my&&hero?"on":""}" data-hero ${my&&!busy()&&s.heroes[p]?"":"disabled"} aria-pressed="${my&&hero}"><em>영웅 카드 ${s.heroes[p]}장</em>${[0,1,2,3].map(i=>`<i class="${i<s.heroes[p]?'':'used'}" ${hs}>${hi}</i>`).join('')}</button><span class="msg" aria-live="polite">${msg}</span></div><div class="hand">`;
+  for(let i=0;i<5;i++){
+    const c=hand[i];
+    if(c===undefined){h+='<span class="card none"></span>';continue}
+    const m=ms.find(m=>m.i===i),d=((flip||!p)?(c/3|0):E.dirOf(p,c))*45;
+    h+=`<button class="card ${my&&!m?'no':''} ${my&&sel===i?'on':''}" data-i="${i}" ${m&&!busy()?'':'disabled'} aria-label="${['위','오른쪽 위','오른쪽','오른쪽 아래','아래','왼쪽 아래','왼쪽','왼쪽 위'][d/45]} ${E.stepOf(c)}칸"><svg style="rotate:${d}deg"><use href="#arrow"/></svg><span>${E.stepOf(c)}</span>${m&&m.hero?"<u>영웅</u>":""}</button>`;
+  }
+  h+=`<button class="card draw" data-draw ${my&&!busy()&&ms.some(m=>m.draw)?'':'disabled'}><span style="font-size:inherit">카드<br>뽑기</span><small>${s.deck.length}장</small></button></div>`;
+  el.innerHTML=h;
+}
+function draw(){
+  if(!G)return;
+  const s=G.s,ms=E.moves(s),m=sel>=0&&ms.find(m=>m.i===sel);
+  side(0);side(1);
+  if(!$('crown'))$('board').innerHTML=Array.from({length:81},(_,i)=>`<div class="c" data-t="${i}"></div>`).join('')+'<div id="crown"></div>';
+  document.querySelectorAll('.c').forEach((el,i)=>{
+    const v=s.b[i];
+    const cls='c'+(v===1?' r':v===2?' w':'')+(m&&m.t===i?(m.hero&&!hero&&!busy()?' need':' go'+(m.hero?' h':'')):'')+(!m&&!busy()&&ms.some(q=>q.t===i&&!q.hero)?' hint':'');
+    if(el.className!==cls)el.className=cls;
+    const key=v?v+(art[v===1?'rose-red':'rose-white']?'a':''):'';
+    if(el.dataset.v!==key){el.dataset.v=key;const [a,b]=pic(v===1?'rose-red':'rose-white','rose');el.innerHTML=v?`<div class="st" ${b}>${a}</div>`:''}
+  });
+  const k=$('crown'),[a,b]=pic("crown","kr");
+  if(k.dataset.a!==String(!!b)){k.dataset.a=!!b;k.innerHTML=a;if(b)k.style.backgroundImage=`url("${art.crown}")`}
+  const cell=document.querySelector(`.c[data-t="${s.crown}"]`),B=$('board');
+  k.style.left=(cell.offsetLeft+cell.offsetWidth/2)/B.offsetWidth*100+'%';k.style.top=(cell.offsetTop+cell.offsetHeight/2)/B.offsetHeight*100+'%';
+  $('left').textContent=`남은 장미 ${s.stones}개`;
+  $('undo').disabled=!G.hist.length||busy();
+}
+function play(m){
+  const p=G.s.turn;
+  if(!busy()&&!m.pass){G.hist.push(E.clone(G.s));if(G.hist.length>60)G.hist.shift()}
+  G.note=m.pass?{p,t:'할 수 있는 것이 없어 넘어갑니다'}:p&&ai()?{p,t:m.draw?'카드를 뽑았습니다':m.hero?'영웅으로 땅을 빼앗았습니다':'장미를 놓았습니다'}:null;
+  E.apply(G.s,m);sel=-1;hero=false;next();
+}
+function next(){
+  clearTimeout(timer);save();draw();
+  const s=G.s;
+  if(s.over){timer=setTimeout(finish,900);return}
+  if($('menu').open)return;
+  if(!E.moves(s).length){timer=setTimeout(()=>play({pass:true}),1100);return}
+  if(busy())timer=setTimeout(()=>{
+    const m=E.think(s,G.level);
+    if(m.draw)return play(m);
+    sel=m.i;draw();timer=setTimeout(()=>play(m),750);
+  },650);
+}
+function finish(){
+  const s=G.s,w=E.winner(s);
+  $('who').textContent=w<0?'비겼습니다':ai()?(w?'컴퓨터가 이겼습니다':'이겼습니다!'):NAME[w]+' 승리!';
+  $('res').innerHTML=[0,1].map(p=>`<div>${p&&ai()?'컴퓨터':NAME[p]}<strong>${E.score(s.b,p)}점</strong>가장 큰 땅 ${E.lands(s.b,p)[0]||0}칸<br>땅 ${E.lands(s.b,p).length}곳, 장미 ${s.b.filter(v=>v===p+1).length}개</div>`).join('');
+  if(!$('end').open)$('end').showModal();
+}
+function start(level){const first=G&&G.level===level?1-G.first:0;G={level,first,s:E.create(first),hist:[],note:null};sel=-1;hero=false;if($('menu').open)$('menu').close();next()}
+function menu(){clearTimeout(timer);sel=-1;hero=false;$('resume').hidden=!G||G.s.over;$('menu').showModal()}
+
+for(const p of [0,1])$('s'+p).addEventListener('click',e=>{
+  if(!G||G.s.turn!==p||busy())return;
+  const c=e.target.closest('[data-i]');
+  const mv=i=>E.moves(G.s).find(m=>m.i===i);
+  if(e.target.closest('[data-hero]')){
+    G.note=null;hero=!hero;
+    if(hero&&sel>=0&&!mv(sel)?.hero)sel=-1;
+    if(hero&&!E.moves(G.s).some(m=>m.hero)){hero=false;G.note={p,t:'지금은 영웅으로 빼앗을 칸이 없습니다'}}
+    draw();
+  }
+  else if(c){sel=sel===+c.dataset.i?-1:+c.dataset.i;G.note=null;if(sel>=0&&!mv(sel)?.hero)hero=false;draw()}
+  else if(e.target.closest('[data-draw]'))play({draw:true});
+});
+$('board').addEventListener('click',e=>{
+  const c=e.target.closest('.go');if(!c||busy())return;
+  const m=E.moves(G.s).find(m=>m.i===sel&&m.t===+c.dataset.t);if(m&&(!m.hero||hero))play(m);
+});
+$('undo').onclick=()=>{const s=G.hist.pop();if(s){G.s=s;G.note=null;sel=-1;hero=false;next()}};
+$('new').onclick=menu;$('help').onclick=()=>$('rules').showModal();$('pvp').onclick=()=>start(-1);
+document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>start(+b.dataset.lv));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('again').onclick=()=>{$('end').close();start(G.level)};
+$('resume').onclick=()=>$('menu').close();
+$('menu').addEventListener('close',()=>{if(!G)return menu();next()});
+addEventListener('resize',draw);
+
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({G,menu:$('menu').open}));
+const boot=d=>{
+  G=d?.G||null;
+  if(!G)try{G=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(d?.G&&!d.menu)return next();
+  const kept=G;if(!G)G={level:-1,first:1,s:E.create(0),hist:[],note:null};
+  draw();if(!kept)G=null;menu();
+};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

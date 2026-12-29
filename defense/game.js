@@ -61,12 +61,13 @@ let lastS=0;const pew=(...a)=>{const n=performance.now();if(n-lastS>70){lastS=n;
 const tune=(ns,s=.14)=>ns.forEach((f,i)=>setTimeout(()=>beep(f,.3,'triangle',.09),i*s*1000));
 const chime=()=>tune([659,523,587,392,392,587,659,523],.24);
 // ---- 배경음악: 전투곡은 무작위, 보스 웨이브에는 보스곡 ----
-const SONG={battle:['../bgm_battle.mp3','../bgm_battle1.mp3','../bgm_battle2.mp3','../bgm_castle.mp3','../bgm_cave.mp3','../bgm_desert.mp3','../bgm_fire.mp3','../bgm_forest.mp3','../bgm_golem.mp3','../bgm_ice.mp3','../bgm_market.mp3','../bgm_pirate.mp3','../bgm_temple.mp3'],boss:['../bgm_boss.mp3','../bgm_boss0.mp3']};
-const QUIET=/battle[12]|boss\.|castle/; // 원래 녹음이 작은 곡은 조금 크게 튼다
+// 허브(hub/music)에 올린 수노 음악 중 전투곡. 숫자는 허브와 같은 곡별 음량 보정값
+const VOL={'heroic-charge':.57,'final-strike':.85,'final-stand-1':.81,'b-forest':.72,'b-cave':.74,'b-sea':.72,'b-dune':.74,'b-castle':.72,'final-stand-2':.86,'the-final-door':.56};
+const SONG={battle:['heroic-charge','final-strike','final-stand-1','b-forest','b-cave','b-sea','b-dune','b-castle'],boss:['final-stand-2','the-final-door']};
 const deck={}; // 한 바퀴 다 돌 때까지 같은 곡이 다시 나오지 않게 섞는다
 const nextSong=k=>{if(!deck[k]?.length){deck[k]=SONG[k].slice().sort(()=>Math.random()-.5);if(deck[k][deck[k].length-1]===musLast)deck[k].unshift(deck[k].pop())}return deck[k].pop()};
 let mus=null,musOn=true,musKind='',musLast='';const blobs={};
-function song(kind){if(mus){mus.onended=mus.onerror=null;mus.pause();mus=null}musKind=kind;if(!kind)return;const f=nextSong(kind);musLast=f;const a=mus=new Audio(blobs[f]||f);a.volume=QUIET.test(f)?.27:.19;a.onended=()=>{if(mus===a)song(kind)};
+function song(kind){if(mus){mus.onended=mus.onerror=null;mus.pause();mus=null}musKind=kind;if(!kind)return;const n=nextSong(kind),f='../hub/music/'+n+'.mp3';musLast=n;const a=mus=new Audio(blobs[f]||f);a.volume=VOL[n]*.33;a.onended=()=>{if(mus===a)song(kind)};
  a.onerror=async()=>{if(blobs[f]||mus!==a)return;try{const r=await fetch(f);if(!r.ok)return;blobs[f]=URL.createObjectURL(await r.blob());if(mus===a){a.src=blobs[f];tuneIn()}}catch{}};tuneIn()}
 function tuneIn(){if(!mus)return;const play=musOn&&G&&!G.over&&!document.hidden&&!(paused&&$('quiz').hidden);if(play){if(mus.paused)mus.play().catch(()=>{})}else if(!mus.paused)mus.pause()}
 setInterval(tuneIn,250);

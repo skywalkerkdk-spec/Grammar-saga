@@ -43,7 +43,16 @@ dialog{border:0;padding:0;background:none;color:inherit;max-width:none;max-heigh
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}#exp{margin-top:14px;background:#fff;border-radius:14px;padding:12px 16px}#exp h3{font-size:25px}
 @media(max-width:560px){#opts{grid-template-columns:1fr}.head svg{width:56px;height:56px}.head h2{font-size:25px}.lb{display:none}#foot .btn{padding:0 14px}}
 </style>
-<dialog id="quiz"><div class="box"><div class="head" id="qh"></div><div class="pad"><p id="qd"></p><p id="qq"></p><div id="bar"><i></i></div><div id="opts"></div><form id="typ"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="답"><button class="btn">확인</button></form><div id="exp" hidden></div><div class="acts" id="qa"></div></div></div></dialog>
+<dialog id="quiz"><div class="box"><div class="head" id="qh"></div><div class="pad"><p id="qd"></p><p id="qq"></p><div id="pic"></div><div id="bar"><i></i></div><div id="opts"></div><form id="typ"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="답"><button class="btn">확인</button></form><div id="exp" hidden></div><div class="acts" id="qa"></div></div></div></dialog>
+<style>
+#info .box{width:min(980px,96vw)}.inf{display:grid;grid-template-columns:1.05fr 1fr}.ph{position:relative;background:#cfe6ef;min-height:300px;display:grid;place-items:center;overflow:hidden}.ph svg{width:55%}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}.ph a{position:absolute;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;line-height:1.4;padding:3px 8px;text-decoration:none}
+.it{padding:20px 24px}.it h2{font-size:36px;color:var(--red)}.it .e{font-size:18px;font-weight:600;color:#4b5675}#is{margin:10px 0;font-size:18px;line-height:1.6}#ie{background:#fff;border-radius:14px;padding:12px 16px;font-size:18px;font-weight:600;line-height:1.5}
+@media(max-width:760px){.inf{grid-template-columns:1fr}.ph{min-height:0;height:34vh}}
+#pic svg{display:block;width:min(260px,70%);margin:0 auto 14px;border-radius:12px}
+#gal .box{width:min(980px,96vw)}#gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:14px 0}#gg button{padding:0;border:0;border-radius:14px;overflow:hidden;background:#fff;text-align:left}#gg .ph{min-height:0;height:120px}#gg b{display:block;padding:6px 10px}
+</style>
+<dialog id="info"><div class="box"><div class="inf"><div class="ph" id="ip"></div><div class="it"><h2 id="ik" tabindex="-1" style="outline:0"></h2><p class="e" id="il"></p><p id="is"></p><p id="ie" lang="en"></p><div class="acts" id="ia"></div></div></div></div></dialog>
+<dialog id="gal"><div class="box"><div class="pad"><h2 style="font-size:34px">런던 명소 사진첩</h2><div id="gg"></div><div class="acts"><button class="btn" data-close>닫기</button></div></div></div></dialog>
 <dialog id="card"><div class="box" style="width:min(520px,94vw)"><div class="head" id="ch"></div><div class="pad" style="text-align:center"><p id="ct" style="font-size:20px"></p><div class="acts" id="ca"></div></div></div></dialog>
 <style>
 #menu .box{width:min(860px,96vw)}.hero{background:linear-gradient(#7cc8e8,#c9ecf7 70%,#8bc460 70%);display:flex;justify-content:center;align-items:flex-end;padding:18px 8px 0}.hero svg{width:13%;margin:0 -.4%}.hero svg:nth-child(4){width:20%}
@@ -56,17 +65,17 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:7px 6px;te
 </style>
 <dialog id="menu"><div class="box"><div class="hero" id="hero"></div><div class="pad"><h1>런던 한 바퀴</h1><p style="text-align:center">런던 명소를 돌며 퀴즈를 풀고 상금을 모으세요. 태블릿 한 대로 2~6명(팀)이 합니다.</p>
 <div class="set"><label>인원(팀)<select id="n"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label><label>게임 시간<select id="gt"><option value="15">15분</option><option value="25" selected>25분</option><option value="40">40분</option></select></label><label>문제 제한 시간<select id="qt"><option value="30">30초</option><option value="60" selected>60초</option><option value="120">120초</option></select></label><label>가로채기<select id="st"><option value="1" selected>사용</option><option value="">사용 안 함</option></select></label></div>
-<div class="nm" id="nm"></div><div class="acts"><button class="btn" id="go" autofocus style="font:400 26px Jua;min-height:60px;min-width:220px">여행 시작</button><button class="btn w" id="cont">이어서 하기</button><button class="btn w" data-rules>규칙</button></div></div></div></dialog>
+<div class="nm" id="nm"></div><div class="acts"><button class="btn" id="go" autofocus style="font:400 26px Jua;min-height:60px;min-width:220px">여행 시작</button><button class="btn w" id="cont">이어서 하기</button><button class="btn w" data-rules>규칙</button><button class="btn w" id="album">명소 사진첩</button></div></div></div></dialog>
 <dialog id="rules"><div class="box"><div class="pad"><h2 style="font-size:34px">규칙</h2><ul>
 <li>£85를 갖고 출발합니다. 주사위 두 개를 굴려 나온 수만큼 갑니다. <b>더블</b>이면 한 번 더 굴립니다(한 차례에 한 번만).</li>
-<li><b>명소</b>: 그곳의 퀴즈를 풉니다. 맞히면 상금과 카드를 받고 깃발을 꽂습니다. 깃발이 꽂힌 명소에서는 영국 퀴즈를 풉니다.</li>
+<li><b>명소</b>: 사진과 설명을 읽은 뒤 그곳의 퀴즈를 풉니다. 맞히면 상금과 카드를 받고 깃발을 꽂습니다. 깃발이 꽂힌 명소에서는 영국 퀴즈를 풉니다.</li>
 <li><b>영국 국기 칸</b>은 영국 퀴즈, <b>빨간 우체통</b>은 엽서 뽑기입니다.</li>
 <li><b>가로채기</b>: 틀리거나 시간이 다 되면 다음 사람이 한 번 도전할 수 있습니다. 맞히면 상금과 카드를 가져갑니다.</li>
 <li><b>모서리</b>: 공항을 지나거나 도착하면 여행비 £20, 지하철은 원하는 명소로 이동, 티타임은 £10과 다음 문제 시간 두 배, 유람선은 상금이 두 배인 영국 퀴즈입니다.</li>
 <li><b>힌트</b>: 엽서에서 얻습니다. 보기 두 개를 지우거나 쓰는 문제의 도움말을 봅니다.</li>
 <li><b>끝</b>: 시간이 다 되면 모두 같은 횟수를 한 뒤 끝납니다. 점수는 상금 + 카드 수 × 10 + 멀리 간 순서 보너스(30, 20, 10점)입니다.</li></ul><div class="acts"><button class="btn" data-close>닫기</button></div></div></div></dialog>
 <dialog id="end"><div class="box"><div class="pad"><h2 id="win" style="font-size:42px;text-align:center;color:var(--red)"></h2><table id="tb"></table><div class="acts"><button class="btn" id="again">새 게임</button><button class="btn w" id="copy">여행 기록 복사</button></div><div id="rev"></div></div></div></dialog>
-<script src="data.js"></script><script src="icons.js"></script>
+<script src="data.js?v=2"></script><script src="info.js?v=2"></script><script src="icons.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='london-trip-v1',COL=['#d9203c','#1f6fc2','#23894b','#b86a00','#7b3fb5','#0e8791'],PRIZE={1:20,2:30,3:50},CN={start:'히드로 공항',tube:'지하철역',tea:'티타임',cruise:'템스 유람선',uk:'영국 퀴즈',post:'엽서'};
@@ -145,7 +154,7 @@ function ask(ref,i,prize,opts,out,sec,st){ // {ok, pick}
   return new Promise(done=>{
     $('qh').style.setProperty('--c',p.c);
     $('qh').innerHTML=svg(ref.k)+`<div><span>${i+1}. ${esc(p.n)}${st?' 가로채기':''}</span><h2>${pl?pl.k:'영국 퀴즈'}</h2>${pl?`<span>${pl.e}</span>`:''}</div><div class="prize">£${prize}</div>`;
-    $('qd').textContent=pl?pl.d:'';$('qq').textContent=q.q;$('exp').hidden=true;$('typ').hidden=!q.t;$('opts').hidden=!!q.t;$('bar').hidden=false;
+    $('qd').textContent=pl?pl.d:'';$('qq').textContent=q.q;$('pic').innerHTML=q.pic?`<svg viewBox="0 0 200 120">${q.pic}</svg>`:'';$('exp').hidden=true;$('typ').hidden=!q.t;$('opts').hidden=!!q.t;$('bar').hidden=false;
     $('ans').value='';$('ans').disabled=false;$('typ').querySelector('button').disabled=false;
     $('opts').innerHTML=q.t?'':opts.map(o=>`<button data-o="${esc(o)}" ${o===out?'class="x" disabled':''}>${esc(o)}</button>`).join('');
     const hintBtn=()=>{$('qa').innerHTML=p.hint?`<button class="btn w" id="hb">힌트 쓰기 (${p.hint}장)</button>`:'';if(p.hint)$('hb').onclick=()=>{p.hint--;if(q.t){$('qd').textContent='힌트: '+q.h}else mix(opts.filter(o=>o!==q.a[0]&&o!==out)).slice(0,out?1:2).forEach(o=>{const b=[...$('opts').children].find(b=>b.dataset.o===o);b.className='x';b.disabled=true});$('qa').innerHTML='';hud()}};
@@ -159,6 +168,13 @@ function ask(ref,i,prize,opts,out,sec,st){ // {ok, pick}
   });
 }
 const press=(box,list)=>new Promise(r=>{$(box).innerHTML=list.map(([t,w],i)=>`<button class="btn ${w?'w':''}" data-b="${i}">${t}</button>`).join('');$(box).onclick=e=>{const b=e.target.closest('[data-b]');if(b){$(box).onclick=null;$(box).innerHTML='';r(+b.dataset.b)}}});
+const url=(k,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(INFO[k].f)+'?width='+w,photo=(k,w,link)=>`${svg(k)}<img alt="${PLACES[k].k} 사진" src="${url(k,w)}" onerror="this.remove()">${link?`<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(INFO[k].f)}">사진: ${esc(INFO[k].by)}, ${INFO[k].li}, Wikimedia Commons</a>`:''}`;
+async function info(k,btn){
+  $('ip').innerHTML=photo(k,960,1);$('ik').textContent=PLACES[k].k;$('il').textContent=PLACES[k].e;$('is').textContent=INFO[k].s;$('ie').textContent=INFO[k].en;$('info').firstElementChild.scrollTop=0;$('info').showModal();$('ik').focus({preventScroll:true});
+  const say=window.speechSynthesis;
+  while(await press('ia',say?[[btn],['영어로 듣기',1]]:[[btn]])===1){say.cancel();const u=new SpeechSynthesisUtterance(PLACES[k].e+'. '+INFO[k].en);u.lang='en-GB';u.rate=.9;const v=say.getVoices().find(v=>v.lang.replace('_','-')==='en-GB');if(v)u.voice=v;say.speak(u)}
+  say&&say.cancel();$('info').close();
+}
 async function quiz(i,kind,mult=1){
   const me=run,at=S.p[i].at,place=PLACES[kind]&&S.own[at]==null,ref=draw(place?kind:'uk'),q=Q(ref),prize=PRIZE[q.v]*mult,opts=q.t?[]:mix(q.a),p=S.p[i];
   const sec=S.qt*(p.tea?2:1);p.tea=0;
@@ -187,6 +203,7 @@ function choose(i){ // 아직 깃발이 없는 명소를 고른다
 }
 async function land(i,deep=0){
   const me=run,p=S.p[i],t=TILES[p.at];say(nameOf(t));await wait(350);if(me!==run)return;
+  if(PLACES[t]){await info(t,S.own[p.at]==null?'다 읽었어요. 퀴즈 풀기':'이미 깃발이 있는 곳. 영국 퀴즈 풀기');if(me!==run)return}
   if(PLACES[t]||t==='uk')return quiz(i,t);
   if(t==='cruise'){await card('cruise','템스 유람선','배 위에서 특별 퀴즈가 열립니다. 이번 영국 퀴즈는 상금이 두 배입니다.',[['도전']],p.c);if(me===run)await quiz(i,'uk',2);return}
   if(t==='tea'){p.money+=10;p.tea=1;sfx.coin();hud();return card('tea','티타임','홍차와 스콘으로 기운을 냈습니다. £10을 받고, 다음 문제의 제한 시간이 두 배가 됩니다.',[['고마워요']],p.c)}
@@ -209,6 +226,7 @@ async function turn(){
   for(let k=0;k<2;k++){
     sfx.roll();const a=1+Math.random()*6|0,b=1+Math.random()*6|0;
     say('데굴데굴');for(let j=0;j<7;j++){dice(1+Math.random()*6|0,1+Math.random()*6|0,1);await wait(100)}
+    {const k=TILES[(S.p[i].at+a+b)%32];if(PLACES[k])new Image().src=url(k,960)}
     dice(a,b);say(a===b?`더블! ${a+b}칸`:`${a+b}칸`);await wait(550);if(me!==run)return;
     await hop(i,a+b);if(me!==run)return;await land(i);if(me!==run)return;
     if(a!==b||k)break;say('더블! 한 번 더 굴립니다');hud();await wait(900);if(me!==run)return;
@@ -242,9 +260,12 @@ $('go').onclick=()=>{
   $('copy').textContent='여행 기록 복사';$('pawns').innerHTML='';dice(6,6);save();ready();sfx.coin();
 };
 const openMenu=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}$('cont').hidden=!s||s.over||!s.p;$('cont').onclick=()=>{run++;busy=false;S=s;$('menu').close();$('pawns').innerHTML='';dice(6,6);ready()};if(!$('menu').open)$('menu').showModal()};
-$('menu').addEventListener('cancel',e=>e.preventDefault());$('quiz').addEventListener('cancel',e=>e.preventDefault());$('card').addEventListener('cancel',e=>e.preventDefault());$('end').addEventListener('cancel',e=>e.preventDefault());
+$('menu').addEventListener('cancel',e=>e.preventDefault());$('quiz').addEventListener('cancel',e=>e.preventDefault());$('info').addEventListener('cancel',e=>e.preventDefault());$('card').addEventListener('cancel',e=>e.preventDefault());$('end').addEventListener('cancel',e=>e.preventDefault());
 $('roll').onclick=turn;$('again').onclick=()=>{$('end').close();openMenu()};
 $('quit').onclick=async()=>{if(busy)return;const r=await card('start','여행을 어떻게 할까요?','지금 끝내고 점수를 볼 수도 있고, 처음 화면으로 갔다가 나중에 이어서 할 수도 있습니다.',[['지금 끝내기'],['처음 화면',1],['계속하기',1]],'#1d2b57');if(r===0)finish();else if(r===1)openMenu()};
+$('album').onclick=()=>{$('gg').innerHTML=TILES.filter(t=>PLACES[t]).map(k=>`<button data-k="${k}"><span class="ph">${photo(k,330)}</span><b>${PLACES[k].k}</b></button>`).join('');$('gal').showModal()};
+$('gg').onclick=e=>{const b=e.target.closest('[data-k]');if(b)info(b.dataset.k,'닫기')};
+$('board').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||busy||!S||document.querySelector('.pick'))return;const k=TILES[t.dataset.i];if(PLACES[k])info(k,'닫기')});
 $('help').onclick=()=>$('rules').showModal();document.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>$('rules').showModal());document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('snd').onclick=()=>{snd=!snd;try{localStorage.setItem('london-snd',snd?'on':'off')}catch{}$('snd').textContent=snd?'소리 끄기':'소리 켜기'};
 paint();dice(6,6);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(paint,150)});

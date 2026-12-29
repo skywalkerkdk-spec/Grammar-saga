@@ -16,10 +16,10 @@ class Kit{constructor(){this.p=[];this.n=[];this.c=[]}
 // ---- 길: 공통 구간 뒤에 두 갈래 ----
 // 정문에서 들어와 급식실에서 갈라졌다가 본관 1층 교무실에서 만나는 두 길
 const WAY=[
-[[-78,-11.5],[-66,-11.5],[-53,-11],[-45,-8.6],[-42.2,-2],[-39.8,4],[-33,7.4],[-20,7.5],[-4,7.5],[4,7.5],[14,7.5],[23,7.4],[27.6,5.6],[29.25,.6]],
-[[-78,-11.5],[-66,-11.5],[-53,-11],[-45,-8.6],[-42.2,-2],[-39.8,4],[-33,7.4],[-20,7.5],[-4,7.5],[4.5,8.8],[8.6,14],[9.2,23],[14.5,29.8],[25,30.5],[35,30],[41.5,25],[42.8,16],[39.5,9],[33.5,7],[30.4,4.6],[29.25,.6]],
-[[-78,-11.5],[-66,-11.5],[-53,-11],[-45,-8.6],[-42.2,-2],[-39.8,4],[-33,7.4],[-20,7.5],[-4,7.5],[4.5,8.8],[8.4,14],[8.8,23],[8.8,35],[8.8,48],[11.5,56.3],[18,59.5],[28,59.7],[39,59.2],[46.5,54],[48.3,44],[47.8,32],[44.6,22],[42.2,13.5],[39,8.8],[33.5,7],[30.4,4.6],[29.25,.6]],
-[[-78,-11.5],[-68,-11.5],[-63.2,-9.2],[-61.5,-3],[-61.5,10],[-61,26],[-58,42],[-51,54],[-40,61],[-27,62.3],[-14,60.3],[0,59.3],[10,59.3],[18,59.5],[28,59.7],[39,59.2],[46.5,54],[48.3,44],[47.8,32],[44.6,22],[42.2,13.5],[39,8.8],[33.5,7],[30.4,4.6],[29.25,.6]]];
+[[-60.5,-31],[-60.5,-18],[-59.4,-13.2],[-53.5,-11],[-45,-8.6],[-42.2,-2],[-39.8,4],[-33,7.4],[-20,7.5],[-4,7.5],[4,7.5],[14,7.5],[23,7.4],[27.6,5.6],[29.25,.6]],
+[[-60.5,-31],[-60.5,-18],[-59.4,-13.2],[-53.5,-11],[-45,-8.6],[-42.2,-2],[-39.8,4],[-33,7.4],[-20,7.5],[-4,7.5],[4.5,8.8],[8.6,14],[9.2,23],[14.5,29.8],[25,30.5],[35,30],[41.5,25],[42.8,16],[39.5,9],[33.5,7],[30.4,4.6],[29.25,.6]],
+[[-60.5,-31],[-60.5,-18],[-59.4,-13.2],[-53.5,-11],[-45,-8.6],[-42.2,-2],[-39.8,4],[-33,7.4],[-20,7.5],[-4,7.5],[4.5,8.8],[8.4,14],[8.8,23],[8.8,35],[8.8,48],[11.5,56.3],[18,59.5],[28,59.7],[39,59.2],[46.5,54],[48.3,44],[47.8,32],[44.6,22],[42.2,13.5],[39,8.8],[33.5,7],[30.4,4.6],[29.25,.6]],
+[[-60.5,-31],[-60.5,-18],[-60.9,-8],[-61.4,1],[-61.5,10],[-61,26],[-58,42],[-51,54],[-40,61],[-27,62.3],[-14,60.3],[0,59.3],[10,59.3],[18,59.5],[28,59.7],[39,59.2],[46.5,54],[48.3,44],[47.8,32],[44.6,22],[42.2,13.5],[39,8.8],[33.5,7],[30.4,4.6],[29.25,.6]]];
 const curve=P=>{const o=[];for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],d=P[i+1],e=P[i+2]||d;for(let k=0;k<12;k++){const t=k/12,t2=t*t,t3=t2*t;o.push([0,1].map(j=>.5*(2*b[j]+(d[j]-a[j])*t+(2*a[j]-5*b[j]+4*d[j]-e[j])*t2+(3*b[j]-a[j]-3*d[j]+e[j])*t3)))}}o.push(P[P.length-1].slice());let s=0;const r=o.map((p,i)=>{if(i)s+=Math.hypot(p[0]-o[i-1][0],p[1]-o[i-1][1]);return[p[0],p[1],s]});r.len=s;return r};
 const ROUTES=[];
 const at=(R,d)=>{let a=0,b=R.length-1;d=Math.max(0,Math.min(R.len,d));while(b-a>1){const m=a+b>>1;R[m][2]<=d?a=m:b=m}const p=R[a],q=R[b],t=(d-p[2])/(q[2]-p[2]||1),dx=q[0]-p[0],dz=q[1]-p[1];return[p[0]+dx*t,p[1]+dz*t,Math.atan2(dx,dz)]};
@@ -129,12 +129,12 @@ function buildWorld(scene){
  for(const z of[31,41])o.add('cyl','#fff',4.5,1.6,z,.13,3.2,.13);o.box('#fff',4.4,3.1,31,4.65,3.35,41);for(const z of[31,41])o.add('cyl','#dfe7ec',5.6,1.6,z,.07,3.8,.07,0,0,.6);for(let i=0;i<=10;i++)o.add('cyl','#dfe7ec',5.6,1.6,31+i,.025,3.8,.025,0,0,.6);for(let i=1;i<5;i++)o.box('#dfe7ec',4.5+i*.45,3.2-i*.65,31,4.54+i*.45,3.24-i*.65,41);
  [['#eef2f5'],['#eef2f5'],['#39434d'],['#39434d'],['#f7fafc']].forEach((c,i)=>i>1&&carM(o,-62.3+i*3.2,-.5,c[0],0));
  // 담장, 이웃 건물, 마을
- for(let x=-66;x<58;x+=3)o.box('#efe8d2',x,0,-16,x+2.8,1.6,-15.6);for(let x=-66;x<58;x+=1.5)o.box('#fff',x,1.6,-15.9,x+.15,2.6,-15.7);o.box('#fff',-66,2.5,-15.9,58,2.65,-15.7);o.box('#fff',54,2.5,-15.9,58,2.65,-15.7);
+ for(let x=-66;x<58;x+=3)if(x<-64||x>-58)o.box('#efe8d2',x,0,-16,x+2.8,1.6,-15.6);for(let x=-66;x<58;x+=1.5)if(x<-63.5||x>-57.5)o.box('#fff',x,1.6,-15.9,x+.15,2.6,-15.7);o.box('#fff',-66,2.5,-15.9,-63.5,2.65,-15.7);o.box('#fff',-57.5,2.5,-15.9,58,2.65,-15.7);o.box('#fff',54,2.5,-15.9,58,2.65,-15.7);
  o.box('#e9b52c',-58,0,-46,-34,7,-34);o.box('#fdfeff',-59,7,-47,-33,7.6,-33);o.box('#8a5b2f',-46,0,-34.1,-42,4,-33.8);for(let i=0;i<4;i++)win(o,-55+i*2.8,3.5,-34,1.8,1.6,'z',1);
  for(const[x,z,w,d]of[[-84,-6,14,9],[-80,10,10,8],[-86,24,12,9]]){o.box('#8d7a6d',x,0,z,x+w,3,z+d);o.add('pyr','#f4f9fd',x+w/2,4.1,z+d/2,w*.8,2.4,d*.85,0,Math.PI/4)}
  for(let i=0;i<46;i++){const a=rnd()*TAU,r=95+rnd()*32,x=Math.cos(a)*r+(rnd()*10),z=Math.sin(a)*r+20,w=5+rnd()*5;if(x<20&&z<-40&&x>-60)continue;o.box(['#a9563f','#8d99a1','#d8cbb0','#6b5148','#c9b48f'][i%5],x-w/2,0,z-3,x+w/2,3.6,z+3);o.add('pyr','#f9fcfe',x,4.8,z,w*.85,2.6,5,0,Math.PI/4)}
- for(let i=0;i<70;i++){const x=-64+rnd()*125,z=-20-rnd()*13;if(x<-32&&z<-31||Math.abs(x-49)<5&&z>-27)continue;tree(o,x,z,2.6+rnd()*1.8,i%6==0)}
- for(let i=0;i<34;i++)if(-18+i*3<-17||-18+i*3>-5)tree(o,-70-rnd()*5,-18+i*3,2+rnd()*1.6,i%4==0);for(let i=0;i<24;i++)tree(o,65+rnd()*9,-14+i*3.9,2.4+rnd()*2,i%4==0);
+ for(let i=0;i<70;i++){const x=-64+rnd()*125,z=-20-rnd()*13;if(Math.abs(x+60.5)<5.5||x<-32&&z<-31||Math.abs(x-49)<5&&z>-27)continue;tree(o,x,z,2.6+rnd()*1.8,i%6==0)}
+ for(let i=0;i<34;i++)tree(o,-70-rnd()*5,-18+i*3,2+rnd()*1.6,i%4==0);for(let i=0;i<24;i++)tree(o,65+rnd()*9,-14+i*3.9,2.4+rnd()*2,i%4==0);
  for(let i=0;i<30;i++)tree(o,-64+i*4.3,97+rnd()*8,2.2+rnd()*2,i%3==0);for(const[x,z]of[[57,-10],[57,33],[58,8]])tree(o,x,z,2.4,x<0);
  // 둥근 동산
  o.add('sph','#a9b5be',-12,-6,-88,50,32,34);for(let i=0;i<300;i++){const a=rnd()*TAU,t=Math.sqrt(rnd())*.95,x=Math.cos(a)*t,z=Math.sin(a)*t;tree(o,-12+x*50,-88+z*34,2.4+rnd()*1.6,i%7==0,-7+32*Math.sqrt(1-t*t))}
@@ -146,14 +146,14 @@ function buildWorld(scene){
  // 전광판과 이름판
  const clock=sign(6,2.4,(c,w,h)=>{c.fillStyle='#190f11';c.fillRect(0,0,w,h);c.fillStyle='#ff3b28';c.font=`bold ${h*.85}px monospace`;c.textAlign='center';c.textBaseline='middle';c.fillText('9:33',w/2,h*.54)});clock.position.set(13.9,4.4,42.5);clock.rotation.y=-Math.PI/2;scene.add(clock);
  const nm=sign(9,3,(c,w,h)=>{c.fillStyle='#a92c20';c.beginPath();c.roundRect(4,4,w-8,h-8,24);c.fill();c.strokeStyle='#fff';c.lineWidth=8;c.stroke();c.fillStyle='#fff';c.font=`${h*.62}px Jua,'Noto Sans KR',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('팔공관',w/2,h*.54)});nm.position.set(-12.7,9.4,72);nm.rotation.y=-Math.PI/2;scene.add(nm);
- for(const k of[-1,1]){const gs=sign(5.6,1.25,(c,w,h)=>{c.fillStyle='#1f4f3c';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font=`${h*.68}px Jua,'Noto Sans KR',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('공산중학교',w/2,h*.55)});gs.position.set(-66+k*.5,4.95,-11.5);gs.rotation.y=k*Math.PI/2;scene.add(gs)}
+ for(const k of[-1,1]){const gs=sign(5.6,1.25,(c,w,h)=>{c.fillStyle='#1f4f3c';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font=`${h*.68}px Jua,'Noto Sans KR',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('공산중학교',w/2,h*.55)});gs.position.set(-60.5,4.95,-15.8+k*.5);gs.rotation.y=k>0?0:Math.PI;scene.add(gs)}
  const tr=sign(5,1.5,(c,w,h)=>{c.fillStyle='#fffdf0';c.fillRect(0,0,w,h);c.strokeStyle='#2d9a5b';c.lineWidth=10;c.strokeRect(5,5,w-10,h-10);c.fillStyle='#1e6b40';c.font=`${h*.52}px Jua,'Noto Sans KR',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('분리수거장',w/2,h*.55)});tr.position.set(51.1,4.7,19.2);tr.rotation.y=-Math.PI/2;scene.add(tr);
  return{build,bmat}}
 
 // 방향에 따라 바뀌는 것: 화살표, 출발문, 방어선
 function buildWay(){const k=new Kit();ROUTES.forEach((R,i)=>{for(let d=3;d<R.len-2;d+=4){const sh=ROUTES.map((o,j)=>j!==i&&!apart(R,o,d)),sp=!sh.includes(true);if(sh.slice(0,i).includes(true))continue;const[x,z,a]=at(R,d),c=sp?ROUTECOL[i]:'#fff',f=(u,v)=>[x+Math.sin(a)*v+Math.cos(a)*u,.21,z+Math.cos(a)*v-Math.sin(a)*u];k.tri(c,f(-.9,-.5),f(0,.9),f(0,.2));k.tri(c,f(.9,-.5),f(0,.9),f(0,.2))}});
  const gate=(d,c1,c2)=>{const[x,z,a]=at(ROUTES[0],d),co=Math.cos(a),si=Math.sin(a);for(const u of[-3,3]){k.add('box',c1,x+co*u,2.6,z-si*u,.9,5.2,.9,0,a);k.add('pyr',c2,x+co*u,5.9,z-si*u,.9,1.4,.9,0,a+Math.PI/4)}k.add('box',c1,x,4.9,z,6.6,.9,.7,0,a);for(let i=0;i<6;i++)k.add('box',i%2?c1:c2,x+co*(i-2.5),4.9,z-si*(i-2.5),.98,.7,.8,0,a)};
- gate(12,'#8a5546','#f4f0d6');return k.mesh()}
+ gate(15.2,'#8a5546','#f4f0d6');return k.mesh()}
 
 // ---- 모형: 앞은 +z ----
 const model=f=>{const k=new Kit();f(k);return k.geo()};

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>공산중학교 디펜스</title>
+<meta name="description" content="공산중학교를 3D로 옮긴 타워 디펜스 게임">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#2f86e0;--cream:#f6f3da;--red:#dc402a;--ink:#22303b;--slate:#35454f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--slate);color:var(--ink);font:16px/1.5 'Noto Sans KR',sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+h1,h2,.j,button{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#hud{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:6px 14px;background:var(--cream);font-size:18px}
+#hud b{font-weight:400;color:var(--red);font-size:22px}
+#hud .sp{flex:1}
+#hud button{min-width:44px;height:44px;padding:0 12px;border-radius:10px;background:var(--slate);color:#fff}
+#wrap{overflow:hidden;background:#5aa9ea;position:relative}
+#cv,#hudc{position:absolute;inset:0;width:100%;height:100%;display:block}#cv{touch-action:none;cursor:grab}#hudc{pointer-events:none}
+#map{position:absolute;left:10px;bottom:10px;width:165px;border:3px solid #fff;border-radius:10px;cursor:pointer}
+#vc,#zc{position:absolute;right:10px;display:flex;gap:6px}#vc{bottom:10px}#zc{top:10px;display:grid;grid-template-columns:44px 44px;touch-action:none}
+#vc button,#zc button{min-width:44px;height:44px;padding:0 12px;border-radius:10px;background:var(--cream);font-size:16px}#zc button{font-size:22px;padding:0}
+#vc button[aria-pressed=true]{background:#ffd23e}
+#bar{background:var(--slate);color:#fff;padding:8px 10px;display:flex;gap:8px;align-items:stretch;justify-content:center;flex-wrap:wrap;min-height:88px}
+#bar button{background:var(--cream);color:var(--ink);border-radius:12px;padding:6px 12px;min-height:60px;min-width:112px;line-height:1.25;font-size:16px;text-align:center}
+#bar button small{display:block;font:13px/1.3 'Noto Sans KR',sans-serif}
+#bar button.go{background:var(--red);color:#fff;font-size:20px;min-width:150px}
+#bar button.q{background:#ffd23e}
+#bar .t{align-self:center;max-width:300px;font-size:15px}
+#bar{min-height:110px}#bar .info{width:330px;max-width:none;font-size:14px;line-height:1.4}#bar .info i{font:normal 14px 'Noto Sans KR',sans-serif;color:#ffd23e}#bar .info span{white-space:nowrap;margin-right:6px}
+.row[hidden]{display:none}.ul{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:min(600px,100%)}#bar button.u{min-width:0;min-height:44px;padding:2px 4px;font-size:15px;line-height:1.15}#bar button.u.on{background:#ffd23e;box-shadow:inset 0 0 0 3px #dc402a}#bar button.u.poor{opacity:.6}#bar button.x{min-width:60px}#bar button.go small{color:#fff}
+#bar .t b{font:20px 'Jua','Noto Sans KR',sans-serif;display:block}
+.ov{position:fixed;inset:0;background:rgba(20,36,52,.5);display:flex;padding:12px;overflow:auto;z-index:5}
+.ov[hidden]{display:none}
+.card{margin:auto;background:var(--cream);border-radius:18px;padding:20px 24px;width:min(600px,100%);box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.card h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0 0 8px;color:var(--red)}
+.card h2{font-size:28px;margin:0 0 6px;line-height:1.2}
+.card p{margin:6px 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row>span{width:92px;font-family:Jua}
+.row button{min-height:44px;padding:4px 16px;border-radius:10px;background:#fff}
+.row button[aria-pressed=true]{background:var(--sky);color:#fff}
+.big{display:block;width:100%;min-height:56px;font-size:24px;border-radius:14px;background:var(--red);color:#fff;margin-top:12px}
+#opts{display:grid;gap:8px}
+#opts button{min-height:48px;text-align:left;padding:8px 16px;border-radius:12px;background:#fff;font:17px 'Noto Sans KR',sans-serif}
+#opts .ok{background:#2f86e0;color:#fff;opacity:1}#opts .no{background:#dc402a;color:#fff;opacity:1}
+#qs{font-size:20px;font-weight:700}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:#fff;font:18px 'Jua','Noto Sans KR',sans-serif;padding:6px 18px;border-radius:99px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+@media(max-width:700px){.picking #vc{display:none}.picking #map{bottom:10px}#map{width:100px;bottom:106px}#vc{left:8px;right:8px}#vc{flex-wrap:wrap}#vc button{flex:1 1 22%;padding:0 3px;font-size:13px;min-width:0}#vc{gap:4px}#hud{font-size:15px;gap:2px 10px;padding:4px 8px}#hud b{font-size:18px}#hud .sp{display:none}#hud button{flex:1 1 28%;height:40px;padding:0 6px}#bar button{min-width:30%;flex:1;padding:6px}#bar .t,#bar .info{max-width:none;width:100%}.ul{grid-template-columns:repeat(4,minmax(0,1fr))}#bar button.u{min-width:0;min-height:44px;padding:2px;font-size:14px}#bar button.go{order:1;min-width:60%;min-height:52px}#bar button.x{order:2;min-width:20%;min-height:52px}}
+@media(max-height:480px) and (orientation:landscape){#map{width:110px}#vc button{padding:0 8px;font-size:14px}#zc{gap:3px}#zc button{height:40px}#msg{top:6px}#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 212px}#hud{grid-column:1/3;padding:2px 10px;font-size:15px;flex-wrap:nowrap}#hud b{font-size:18px}#hud button{height:44px}#bar{align-content:flex-start;overflow-y:auto;gap:6px;padding:6px}#bar button{min-width:46%;flex:1;min-height:52px;font-size:14px;padding:4px}#bar button small{font-size:13px}#bar .t,#bar .info{width:100%;font-size:13px}.ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#bar button.u{min-width:0;min-height:44px;font-size:12px;padding:0}#bar button.go{min-width:100%;font-size:17px}.card{padding:12px 18px}.card h1{font-size:32px}.card p{margin:2px 0}.row{margin:4px 0}#opts{grid-template-columns:1fr 1fr}.big{min-height:46px;margin-top:6px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app">
+<div id="hud"><span>생명 <b id="hL">20</b></span><span>자금 <b id="hG">0</b></span><span>웨이브 <b id="hW">0</b></span><span class="sp"></span>
+<button id="bSpd" aria-label="게임 속도">1배속</button><button id="bPause">멈춤</button><button id="bSnd">소리 켬</button></div>
+<div id="wrap"><canvas id="cv" aria-label="공산중학교 디펜스 3D 게임 화면"></canvas><canvas id="hudc"></canvas>
+<canvas id="map" aria-label="작은 지도: 누르면 그곳으로 이동"></canvas>
+<div id="vc"><button id="dm" aria-pressed="false">끌면 회전</button><button data-v="front">본관</button><button data-v="lab">남관</button><button data-v="hall">팔공관 쪽</button><button data-v="back">뒤쪽</button><button data-v="top">위에서</button><button id="see" aria-pressed="false">투명</button></div>
+<div id="zc"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button><button id="rl" aria-label="왼쪽으로 돌리기">↺</button><button id="rr" aria-label="오른쪽으로 돌리기">↻</button><button id="ml" aria-label="왼쪽으로 이동">◀</button><button id="mr" aria-label="오른쪽으로 이동">▶</button></div><div id="msg" role="status"></div></div>
+<div id="bar"></div>
+</div>
+<div class="ov" id="title"><div class="card">
+<h1>공산중학교 디펜스</h1>
+<p>졸음, 지각, 숙제 몬스터가 정문으로 들어와 본관 1층 교무실로 향합니다. 길은 본관 앞, 남관 앞, 팔공관 앞의 세 갈래입니다. 교실 창가의 자리를 눌러 유닛을 고르면 사거리와 능력이 보입니다. 마음에 들면 설치하고 15웨이브를 막아 내세요.</p>
+<div class="row" id="oD"><span>난이도</span></div>
+<div class="row" id="oQ"><span>학교 퀴즈</span></div>
+<button class="big" id="bStart">등교 시작</button>
+<p style="margin:10px 0 0;font-size:14px"><span id="best"></span> 제작 Mr.KANG</p>
+</div></div>
+<div class="ov" id="quiz" hidden><div class="card"><h2 id="qh">학교 퀴즈</h2><p id="qs"></p><div id="opts"></div><p id="qe" aria-live="polite"></p><button class="big" id="qx">돌아가기</button></div></div>
+<div class="ov" id="end" hidden><div class="card"><h1 id="eh"></h1><p id="ep"></p><button class="big" id="eC">무한 모드로 계속</button><button class="big" id="eR" style="background:#35454f">처음부터 다시</button></div></div>
+<script src="quiz.js?v=1"></script>
+<script src="three.min.js"></script>
+<script src="scene.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body></html>

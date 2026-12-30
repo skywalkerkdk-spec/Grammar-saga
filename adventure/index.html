@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 // 새 버전 확인: 기기에 저장된 예전 화면이면 최신 버전으로 한 번 다시 연다. 올릴 때 VER와 version.txt를 함께 올린다.
-const VER=32;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
+const VER=33;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -27,9 +27,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #act{position:fixed;right:22px;bottom:34px;min-width:132px;min-height:64px;padding:8px 20px;border-radius:18px;background:var(--gold);color:#241a05;font-weight:700;font-size:18px;box-shadow:0 5px 0 #a87d1f}
 #stick{position:fixed;left:26px;bottom:26px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.35);pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,255,255,.65)}
-#dlg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));background:rgba(13,18,26,.94);border:1px solid #4d5b6b;border-radius:14px;padding:14px 20px 16px;min-height:128px;cursor:pointer;z-index:4}
-#dlg b{color:var(--gold)}#dlg p{margin:4px 0 0;font-size:19px}#dlg small{position:absolute;right:16px;bottom:8px;color:#aab6c3}
-#cho{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#cho button{flex:1 1 140px;min-height:50px;border-radius:10px;background:#33475c;padding:6px 12px}
+#dlg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(1080px,calc(100% - 24px));background:rgba(13,18,26,.94);border:1px solid #4d5b6b;border-radius:18px;padding:18px 30px 44px;min-height:200px;cursor:pointer;z-index:4}
+#dlg b{color:var(--gold);font-size:32px;line-height:1.25}#dlg p{margin:6px 0 0;font-size:32px;line-height:1.42;word-break:keep-all;overflow-wrap:anywhere}#dlg small{position:absolute;right:20px;bottom:12px;color:#aab6c3;font-size:16px}
+#cho{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#cho button{flex:1 1 140px;min-height:60px;border-radius:12px;background:#33475c;padding:8px 14px;font-size:22px}
 .ov{position:fixed;inset:0;background:rgba(6,9,14,.72);display:flex;padding:14px;overflow:auto;z-index:5;touch-action:pan-y}
 .card{margin:auto;width:min(620px,100%);background:#1a2430;border-radius:16px;padding:22px 24px}
 .card h1,.card h2{font-family:'Gowun Batang',serif;margin:0 0 8px;line-height:1.25}.card h1{font-size:clamp(32px,7vw,50px)}.card h2{font-size:26px}
@@ -53,9 +53,11 @@ input,textarea{background:#0d131b;border:1px solid #5b6b7d;border-radius:10px;mi
 #tip{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:rgba(16,22,31,.9);border-radius:99px;padding:8px 20px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:4;text-align:center;max-width:92%}
 #adm{position:fixed;left:10px;top:84px;display:grid;gap:6px;z-index:3}#adm button{min-height:40px;background:#5b2a7a;border-radius:8px;padding:0 10px;font-size:14px}
 .lb{position:fixed;left:0;top:0;pointer-events:none;background:rgba(16,22,31,.78);border-radius:8px;padding:2px 10px;font-size:14px;white-space:nowrap}
-@media(max-width:640px){#map{width:104px;height:104px}#loc{padding:5px 10px}#loc b{font-size:16px}#loc span{font-size:13px}.hb{padding:0 10px;font-size:15px}#hud{gap:6px}.card{padding:18px 16px}#dlg p{font-size:17px}}
-@media(max-height:480px){#map{width:96px;height:96px}#dlg{min-height:96px;padding:10px 16px}#stick{left:16px;bottom:14px;width:112px;height:112px}#act{bottom:18px}}
-#dlg.pic{padding-left:150px}#dI{position:absolute;left:8px;bottom:0;width:136px;pointer-events:none}@media(max-width:640px){#dlg.pic{padding-left:112px}#dI{width:104px;left:4px}}
+@media(max-width:640px){#map{width:104px;height:104px}#loc{padding:5px 10px}#loc b{font-size:16px}#loc span{font-size:13px}.hb{padding:0 10px;font-size:15px}#hud{gap:6px}.card{padding:18px 16px}}
+@media(max-height:480px){#map{width:96px;height:96px}#stick{left:16px;bottom:14px;width:112px;height:112px}#act{bottom:18px}}
+#dlg.pic{padding-left:300px}#dI{position:absolute;left:14px;bottom:0;width:272px;pointer-events:none}
+@media(max-width:760px){#dlg{padding:14px 18px 40px;min-height:150px}#dlg b{font-size:28px}#dlg p{font-size:26px}#dlg.pic{padding-left:18px}#dI{width:212px;left:6px;bottom:100%}#cho button{font-size:20px}}
+@media(max-height:480px){#dlg{padding:10px 20px 34px;min-height:130px;bottom:10px}#dlg b{font-size:24px}#dlg p{font-size:23px;line-height:1.35}#dlg.pic{padding-left:216px}#dI{width:200px;left:6px;bottom:0}#cho{margin-top:8px}#cho button{min-height:48px;font-size:19px}}
 .pimg .note{background:var(--pimg) center/100% 100%;clip-path:none;padding:30px 44px}
 textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 </style></head><body>
@@ -78,12 +80,13 @@ textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 <div class="ov" id="fin" hidden><div class="pp" id="fp"></div></div>
 <div class="ov" id="cert" hidden><div class="card" id="cb"></div></div>
 <script>document.getElementById('ver').textContent='버전 '+VER</script>
-<script src="content.js?v=32"></script><script src="../defense/three.min.js"></script><script src="school.js?v=27"></script>
-<script src="graphics/student.js?v=3"></script>
+<script src="content.js?v=33"></script><script src="../defense/three.min.js"></script><script src="school.js?v=27"></script>
+<script src="graphics/student.js?v=4"></script>
 <script src="graphics/garden.js?v=5"></script>
 <script src="graphics/exterior.js?v=2"></script>
 <script src="graphics/interior.js?v=3"></script>
+<script src="graphics/portraits.js?v=1"></script>
 <script src="graphics-guard.js?v=1"></script>
 <script src="graphics/title-starlight.js?v=1"></script>
-<script src="game.js?v=32"></script>
+<script src="game.js?v=33"></script>
 </body></html>

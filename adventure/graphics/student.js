@@ -70,9 +70,14 @@ function student(hair,role='player',look={}){
  }
  line('#893e3b',.007,[-.041,1.54,.318],[0,1.53,.318],[.041,1.54,.318]);
  if(look.glass||role==='library'){
-  for(const sign of [-1,1]) k.add('tor',ink,.131*sign,1.662,.363,.112,role==='library'?.067:.109,.088);
+  if(look.wideFrames){
+    for(const x of [-.14,.14]){
+      for(const y of [1.588,1.736]) k.box(y<1.66?'#d59a33':ink,x-.124,y-.011,.35,x+.124,y+.011,.379);
+      for(const u of [x-.11,x+.11]) k.box('#d59a33',u-.009,1.588,.35,u+.009,1.736,.379);
+    }
+  }else for(const sign of [-1,1]) k.add('tor',ink,.131*sign,1.662,.363,.112,role==='library'?.067:.109,.088);
   for(const side of [-1,1])line(ink,.009,[side*.238,1.66,.363],[side*.34,1.678,.201],[side*.342,1.69,.022]);
-  k.box(ink,-.025,1.665,.355,.025,1.68,.375);
+  k.box(look.wideFrames?'#d59a33':ink,-.025,1.665,.355,.025,1.68,.375);
  }
  if(look.cap){
   o('#f8f6ef',0,2.036,0,.435,.209,.42);

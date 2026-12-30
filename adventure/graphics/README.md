@@ -1,5 +1,7 @@
 ## 대화 초상화 24명과 공산중 교복 (v30 기준)
 
+> **버전 33에 적용 완료(2026-12-30, Claude).** portraits-v30.patch를 다시 적용하지 마세요. 대화창 그림은 휴대폰 212px, 태블릿 272px로 커졌습니다. 3D 모델에는 `look.uniform`(넥타이) 처리가 아직 없어 남색 상의로만 보입니다.
+
 [24명 미리보기](../art/portraits-preview.jpg)
 
 저장소 루트에서 `git apply --check adventure/graphics/portraits-v30.patch` 확인 후 `git apply adventure/graphics/portraits-v30.patch`를 실행합니다. index.html, game.js, graphics/student.js에 적용됩니다. 배포 시 게임의 VER와 version.txt를 함께 갱신해 주세요. 기존 패치 재적용은 필요 없습니다.

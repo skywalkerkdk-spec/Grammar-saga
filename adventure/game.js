@@ -170,6 +170,8 @@ function indoor(id){if(SC[id])return SC[id];if(FLOORS[id].deep)return cafeRoom(F
  const h=new T3.HemisphereLight('#dfe8f6','#77716a',S.done?1:.78),d=new T3.DirectionalLight('#ffe9c8',S.done?.45:.28);d.position.set(-6,14,10);scene.add(h,d);
  window.AdventureGraphics?.interior?.({scene,F,cen,DP});
  return SC[id]={scene,walls:W,npc,spots,cen,tot,tl,name:F.name,F,light:[h,d]}}
+window.AdventureGraphics?.registerPortraits?.(FOLK);
+for(const f in EXTRA_PRE){const q=FOLK.find(q=>q.face===f);if(q&&!q.pre)q.pre=EXTRA_PRE[f]}
 function populate(){for(const q of[...PLACES,...FOLK]){const sc=q.floor==='out'?SC.out:indoor(q.floor);let x,z;if(q.pos)[x,z]=q.pos;else{const c=sc.cen[q.room];x=c[0]+(q.room==='도서실'?-1.5:q.room==='동편 현관'?-.9:q.game?1.2:2.2);z=q.room==='동편 현관'?1.3:q.room==='팔공관'?-3.6:q.room==='도서실'?-1.6:c[1];if(!q.game&&q.room!=='동편 현관')z=-.9;if(q.room==='교무실'||q.room==='보건실'||q.room==='WE클래스'||q.room==='과학실'){x=c[0];z=-3.9}}
   const g=window.AdventureGraphics?.npc?.(q.id||q.who,q.look)??person(q.look);g.position.set(x,0,z);g.rotation.y=q.floor==='out'?-Math.PI/2:0;sc.scene.add(g);const b=beacon();b.position.set(x,2.5,z);sc.scene.add(b);sc.npc.push({q,g,b,x,z})}}
 // ---- 이동 ----
@@ -214,15 +216,15 @@ function labels(){const put=[];for(const l of LB){l.D=Math.hypot(l.p.x-P.x,l.p.z
 // ---- 그림: art 폴더에 파일이 있으면 자동으로 쓴다 ----
 const ART={},HK=['short','bob','tail'];
 // 가벼운 사본(art/web/*.webp)을 먼저 쓰고, 없으면 원본을 쓴다. 첫 화면 그림을 먼저, 나머지는 시작할 때 받는다.
-const ARTV=1,ARTX={title:'jpg',meet:'jpg',reveal:'jpg',ending:'jpg',cert:'jpg'};
+const ARTV=2,ARTX={title:'jpg',meet:'jpg',reveal:'jpg',ending:'jpg',cert:'jpg'};
 function art(n){if(n in ART)return;ART[n]=null;const i=new Image();let raw=false;i.onload=()=>{ART[n]=i;if(n==='title')$('title').style.background=`linear-gradient(rgba(6,9,14,.12),rgba(6,9,14,.72)),url(${i.src}) 36% center/cover`;if(n==='paper'){document.documentElement.style.setProperty('--pimg',`url(${i.src})`);document.body.classList.add('pimg')}};i.onerror=()=>{if(!raw){raw=true;i.src='art/'+n+'.'+(ARTX[n]||'png')}};i.src='art/web/'+n+'.webp?v='+ARTV}
 art('title');HK.forEach(h=>art('me-'+h));art('paper');
-const artAll=()=>['paper','me-'+HK[S.hair],'shadow',...PLACES.map(p=>p.id),'senior','future-'+HK[S.hair],'meet','reveal','ending','cert'].forEach(art);
+const artAll=()=>['paper','me-'+HK[S.hair],'shadow',...PLACES.map(p=>p.id),'senior','future-'+HK[S.hair],'meet','reveal','ending','cert'].forEach(art)||setTimeout(()=>FOLK.forEach(q=>q.face&&art(q.face)),4000);
 const faceOf=w=>w==='???'?'shadow':w===S.name?'me-'+HK[S.hair]:w==='20년 뒤의 '+S.name?'future-'+HK[S.hair]:PLACES.find(p=>p.who===w)?.id||(FOLK.some(f=>f.who===w)?'senior':'');
 // ---- 대화 ----
 let nextFn=null;
 $('dlg').onclick=e=>{if(!$('cho').children.length&&nextFn)nextFn()};
-async function talk(who,lines,ch){busy=true;$('act').hidden=true;$('dlg').hidden=false;$('dW').textContent=who;{const a=ART[faceOf(who)];$('dI').hidden=!a;$('dlg').classList.toggle('pic',!!a);if(a)$('dI').src=a.src}let r;for(let i=0;i<lines.length;i++){const s=lines[i],last=i===lines.length-1&&ch;$('cho').textContent='';$('dN').hidden=!!last;let skip=false,n=0;nextFn=()=>{skip=true};while(n<s.length&&!skip){n+=1;$('dT').textContent=s.slice(0,n);if(n%3===1)beep(who==='???'?85:300+(who.length*37)%160,.05,'triangle',.03);await wait(26)}$('dT').textContent=s;
+async function talk(who,lines,ch,face){busy=true;$('act').hidden=true;$('dlg').hidden=false;$('dW').textContent=who;{if(face)art(face);const a=ART[face]||ART[faceOf(who)];$('dI').hidden=!a;$('dlg').classList.toggle('pic',!!a);if(a)$('dI').src=a.src}let r;for(let i=0;i<lines.length;i++){const s=lines[i],last=i===lines.length-1&&ch;$('cho').textContent='';$('dN').hidden=!!last;let skip=false,n=0;nextFn=()=>{skip=true};while(n<s.length&&!skip){n+=1;$('dT').textContent=s.slice(0,n);if(n%3===1)beep(who==='???'?85:300+(who.length*37)%160,.05,'triangle',.03);await wait(26)}$('dT').textContent=s;
   if(last)r=await new Promise(ok=>ch.forEach((c,j)=>{const b=document.createElement('button');b.textContent=c;b.onclick=e=>{e.stopPropagation();$('cho').textContent='';ok(j)};$('cho').append(b)}));else await new Promise(ok=>nextFn=ok)}
  nextFn=null;$('dlg').hidden=true;busy=false;return r}
 const paper=(t,btn='주머니에 넣는다')=>new Promise(ok=>{busy=true;$('mis').hidden=false;$('mh').textContent='찢어진 쪽지';$('mm').textContent='';$('mb').innerHTML='<div class="note s"></div><button class="big"></button>';$('mb').firstChild.textContent=t;const b=$('mb').lastChild;b.textContent=btn;b.onclick=()=>{$('mis').hidden=true;busy=false;ok()};scare()});
@@ -252,7 +254,7 @@ async function sendLetter(o=S){if(!LETTER_URL||!o.line||!o.lid||o.sent)return !!
 const sent=t=>t.split(/[.!?。]+|\n+/).filter(x=>x.trim().length>1).length;
 async function essay(){M.title('나의 소감과 각오, 그리고 꿈','<p style="margin:6px 0">20년 뒤의 나에게 세 문장 이상으로 적어 주세요. 지금 꾸고 있는 꿈도 함께 적습니다. 아직 없다면 "꿈을 찾는 중"이라고 써도 좋습니다.</p>'+(LETTER_URL?'<p style="margin:6px 0;color:#ffd98a">편지를 적으면 이름과 편지가 선생님께 전달됩니다.</p>':'')+'<textarea id="ln" maxlength="450" rows="7" aria-label="소감과 각오"></textarea><p id="ck" style="margin:6px 0;font-size:16px"></p><button class="big">편지에 적는다</button><button class="big g">예시 보기</button><p id="sm" hidden style="background:#26333f;border-radius:10px;padding:10px 14px;font-size:15px"></p>');const T=$('ln');T.value=S.draft||'';$('sm').textContent=SAMPLE;const st=()=>{const v=T.value;return[[v.includes(S.name)||S.name.length>2&&v.includes(S.name.slice(1)),'내 이름'],[v.replace(/\s/g,'').includes('공산중'),'중학교 이름'],[/꿈|장래|희망|되고 ?싶|하고 ?싶/.test(v),'나의 꿈'],[sent(v)>=3,`세 문장 이상 (지금 ${sent(v)}문장)`]]},up=()=>{$('ck').textContent=st().map(([k,t])=>(k?'✅ ':'⬜ ')+t).join('   ');S.draft=T.value;save()};T.oninput=up;up();const B=[...$('mb').querySelectorAll('.big')];for(;;){if(await click(B)===1){$('sm').hidden=!$('sm').hidden;continue}const no=st().filter(x=>!x[0]);if(!no.length){S.line=T.value.trim();S.lid=S.lid||[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(16).padStart(2,'0')).join('');save();sendLetter();good();return}bad();M.msg('아직 빠진 것이 있어요: '+no.map(x=>x[1]).join(', '))}}
 async function meet(n){const q=n.q;n.g.rotation.y=Math.atan2(P.x-n.x,P.z-n.z);P.a=Math.atan2(n.x-P.x,n.z-P.z);
- if(!q.game)return talk(q.who,S.done?['안개가 걷혔네! 학교가 이렇게 예뻤구나.']:!S.gate&&q.pre||q.say);
+ if(!q.game)return talk(q.who,S.done?[q.look.kid?'안개가 걷혔네! 학교가 이렇게 예뻤구나.':'안개가 걷혔네요. 학교가 이렇게 예뻤군요.']:!S.gate&&q.pre||q.say,null,q.face);
  const info=q.info?[q.info]:['('+q.name+' 이용 안내는 준비 중입니다.)'];
  const why=S.done?'end':!S.gate?'pre':S.got.includes(q.id)?'again':'';
  if(why){const L=CHAT[q.id][why];return talk(q.who,why==='pre'?L:[...(why==='again'&&all()?[L[0],ALLGOT[+CASUAL.includes(q.id)]]:L),...(q.info?[q.info]:[])])}

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>Mystery in 공산: The First Day of School</title>
+<title>Mystery in Gongsan — The First Day of Middle School</title>
 <meta name="description" content="공산중학교 신입생 학교 탐험 어드벤처">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 // 새 버전 확인: 기기에 저장된 예전 화면이면 최신 버전으로 한 번 다시 연다. 올릴 때 VER와 version.txt를 함께 올린다.
-const VER=22;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
+const VER=23;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -68,7 +68,7 @@ textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 <div id="tc" hidden><span>이 이야기의 진짜 제목</span><b id="tcb"></b></div>
 <div id="tip" role="status"></div><div id="dark"></div>
 <div id="dlg" hidden><img id="dI" alt="" hidden><b id="dW"></b><p id="dT" aria-live="polite"></p><div id="cho"></div><small id="dN">누르면 다음</small></div>
-<div class="ov" id="title"><div class="card"><h1>Mystery in 공산</h1><p id="sub">The First Day of School</p><p>공산중학교 입학식 날 아침, 교문 앞에서 쪽지 한 장을 주웠다.</p>
+<div class="ov" id="title"><div class="card"><h1>Mystery in Gongsan</h1><p id="sub">The First Day of Middle School</p><p>공산중학교 입학식 날 아침, 교문 앞에서 쪽지 한 장을 주웠다.</p>
 <input id="nm" maxlength="10" placeholder="이름을 적어 주세요" aria-label="이름" autocomplete="off">
 <div class="row" id="oH"></div>
 <button class="big" id="bNew">교문으로 가기</button><button class="big g" id="bCon" hidden>이어서 하기</button>
@@ -84,5 +84,6 @@ textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 <script src="graphics/exterior.js?v=2"></script>
 <script src="graphics/interior.js?v=3"></script>
 <script src="graphics-guard.js?v=1"></script>
+<script src="graphics/title-starlight.js?v=1"></script>
 <script src="game.js?v=21"></script>
 </body></html>

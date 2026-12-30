@@ -1,3 +1,13 @@
+## 대화 초상화 24명과 공산중 교복 (v30 기준)
+
+[24명 미리보기](../art/portraits-preview.jpg)
+
+저장소 루트에서 `git apply --check adventure/graphics/portraits-v30.patch` 확인 후 `git apply adventure/graphics/portraits-v30.patch`를 실행합니다. index.html, game.js, graphics/student.js에 적용됩니다. 배포 시 게임의 VER와 version.txt를 함께 갱신해 주세요. 기존 패치 재적용은 필요 없습니다.
+
+- portraits.js가 일반 대화 인물을 등록합니다. 교직원 9명(영양사는 급식실), 방송반 2명, 각 반 학생 9명, 기존 교실 밖 선배 4명입니다. 기존 인물 6명의 대사와 위치는 유지합니다. 신규 18명의 짧은 예시 대사는 수정 가능합니다.
+- 1학년은 사복입니다. 2·3학년과 방송반 남녀 모두 흰 셔츠, 줄무늬 넥타이, 남색 조끼를 입습니다. 3D 모델에서는 색과 무늬를 단순화했습니다.
+- 이름이 같은 학생도 q.face로 구분합니다. art/web/*.webp와 art/*.png를 사용하며 사진 원본은 포함하지 않았습니다.
+
 # Mystery in 공산 · 그래픽 3차
 
 ## 타이틀 ③ 연결

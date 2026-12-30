@@ -486,6 +486,7 @@ try{S.user=JSON.parse(localStorage.getItem('qb_user2')||'null')}catch(e){}
 const ENG='영어';S.sub=ENG;S.subs=[{n:ENG,units:[]}];S.me=null;
 try{const u=new URL(location.href),v=(u.searchParams.get('s')||'').trim();S.sub=(v||localStorage.getItem('wq_sub')||ENG).slice(0,12);if(v){localStorage.setItem('wq_sub',S.sub);u.searchParams.delete('s');history.replaceState(null,'',u.pathname+u.search+u.hash)}S.subs=JSON.parse(localStorage.getItem('wq_subs')||'null')||S.subs}catch(_){}
 const isE=()=>S.sub===ENG,subU=()=>(S.subs.find(x=>x.n===S.sub)||{}).units||[];
+let QJ='';try{QJ=new URL(location.href).searchParams.get('join')||''}catch(_){}
 const QT=(()=>{try{const u=new URL(location.href),t=u.searchParams.get('t');if(t){u.searchParams.delete('t');history.replaceState(null,'',u.pathname+u.search+u.hash)}return t||''}catch(_){return ''}})();
 const TK=window.__TK||QT||(()=>{try{return localStorage.getItem('wq_tk')||''}catch(_){return ''}})();
 if(TK){S.pw=TK;if(!S.user)S.user={g:'0',c:'0',no:'0',name:'선생님'}}
@@ -597,14 +598,26 @@ function renderBoard(){
 const HOME=()=>/^http/.test(location.protocol)?location.origin+location.pathname:'https://skywalkerkdk-spec.github.io/Grammar-saga/wequiz/';
 const subUrl=n=>HOME()+(n===ENG?'':'?s='+encodeURIComponent(n));
 async function copyT(v,ok){let r=false;try{await navigator.clipboard.writeText(v);r=true}catch(_){const a=document.createElement('textarea');a.value=v;$('#sv').appendChild(a);a.select();try{r=document.execCommand('copy')}catch(__){}a.remove()}toast(r?ok:'복사가 안 돼요. 글을 길게 눌러 직접 복사해 주세요.',!r)}
-function openSubset(){openSheet(`<h2>📚 ${esc(S.sub)} 과목 설정</h2>${S.me?`<p class="hint">${esc(S.me.name)} 선생님 · 담당 ${S.me.cls?esc(S.me.cls):'전체 반'}</p>`:''}
+function openSubset(){openSheet(`<h2>📚 ${esc(S.sub)} 과목 설정</h2>${S.me?`<p class="hint">${esc(S.me.name)} 선생님 · 담당 ${S.me.cls?esc(S.me.cls):'전체 반'}</p><div class="row" style="margin-top:0"><button class="btn alt" id="mecopy" style="flex:1">🔗 내 전용 링크 복사</button><button class="btn alt" id="meopen" style="flex:1">✏️ 내 정보 고치기</button></div><p class="hint">전용 링크를 카톡 ‘나와의 채팅’에 저장해 두세요. 다른 기기에서는 그 링크로 바로 들어와요. 학생에게는 보내지 마세요.</p><div id="mebox" hidden>${jForm(S.me,'mesave','저장')}</div>`:''}
   <label class="l" for="suburl">학생용 주소</label><p class="hint" style="margin:0 0 6px">학생에게는 이 주소를 알려 주세요. ${isE()?'':'열면 '+esc(S.sub)+' 과목이 바로 골라져요.'}</p><input id="suburl" readonly value="${esc(subUrl(S.sub))}" style="font-size:14px"><div class="row"><button class="btn alt" id="subcopy" style="flex:1">학생용 주소 복사</button></div>
   ${isE()?'<p class="hint" style="margin-top:16px">영어 단원은 Lesson 1~8로 정해져 있어요.</p>':`<label class="l" for="untxt" style="margin-top:16px">단원 (한 줄에 하나씩)</label><textarea id="untxt" style="min-height:180px" placeholder="1. 여러 가지 힘&#10;2. 생물의 다양성">${esc(subU().join('\n'))}</textarea><p class="hint">학생이 문제를 낼 때 이 목록에서 단원을 골라요. 이름을 바꿔도 이미 낸 문제의 단원은 그대로예요.</p><div class="row"><button class="btn" id="unsave" style="flex:1">단원 저장</button></div>`}`)}
+const SUBJ0=['국어','영어','수학','사회','역사','도덕','과학','기술가정','정보','음악','미술','체육','한문'];
+const jForm=(d,id,l)=>`<div class="two"><div><label class="l" for="jn">이름</label><input id="jn" maxlength="20" placeholder="예: 김OO" value="${esc(d.name||'')}"></div><div><label class="l" for="js">과목</label><input id="js" maxlength="12" list="jsl" placeholder="예: 과학" value="${esc(d.subj||'')}"><datalist id="jsl">${[...new Set([...S.subs.map(x=>x.n),...SUBJ0])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div></div><label class="l" for="jc">담당 반</label><input id="jc" placeholder="예: 2-1, 2-2 (한 학년 전체는 2)" value="${esc(d.cls||'')}"><div class="row"><button class="btn" id="${id}" style="flex:1">${l}</button></div>`;
+const jRead=()=>({name:$('#jn').value.trim(),subj:$('#js').value.trim(),cls:$('#jc').value.trim()});
+const jBad=d=>!d.name?'이름을 써 주세요.':!d.subj?'과목을 써 주세요.':!d.cls?'담당 반을 써 주세요. 예: 2-1, 2-2':'';
+const joinMsg=()=>`[WeQuiz] 학생들이 직접 문제를 내고 서로 푸는 문제은행입니다. 어느 과목이든 쓰실 수 있습니다.\n${HOME()}?join=${S.join}\n\n1. 링크를 눌러 이름, 과목, 담당 반을 적으면 바로 시작됩니다. (설치·비밀번호 없음)\n2. 처음 나오는 화면에서 '내 전용 링크'를 복사해 두세요. 다음부터는 그 링크로 들어오시면 됩니다.\n3. 단원을 넣고 학생용 주소를 학생들에게 알려 주세요.\n\n※ 학생 이름과 정답이 보이는 선생님용 링크이니 학생에게는 보내지 말아 주세요.`;
+function dropJ(){QJ='';try{const u=new URL(location.href);u.searchParams.delete('join');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(_){}}
+async function openJoin(){
+  if(!QJ)return;if(S.pw){dropJ();toast('이미 선생님으로 들어와 있어요.');return}
+  try{const d=await call('joinCheck',QJ);const l=d.subs||[];
+    openSheet(`<h2>👩‍🏫 WeQuiz 선생님 시작하기</h2><p class="hint">세 칸만 적으면 바로 시작돼요. 내 과목과 담당 반의 문제만 보여요. 나중에 언제든 고칠 수 있어요.</p>${jForm({},'jgo','시작하기')}${l.length>1?`<p class="hint">이미 쓰고 있는 과목: ${l.map(esc).join(', ')} — 같은 과목이면 이름을 똑같이 적어 주세요.</p>`:''}`)}
+  catch(e){dropJ();openSheet(`<h2>👩‍🏫 WeQuiz 선생님 가입</h2><p>${esc(msg(e))}</p><p class="hint">이미 가입하셨다면 저장해 둔 ‘내 전용 링크’로 들어오시면 돼요.</p>`)}}
+const joinBox=()=>S.join==null?'':`<div class="tmr" style="border-width:2px"><h4>🔗 가입 링크 하나로 모두 초대</h4><p class="hint" style="margin:0">${S.join?'<b>지금 가입을 받는 중이에요.</b> 링크를 단톡방에 한 번만 올리세요. 선생님들이 이름·과목·담당 반을 직접 적어요. 다 들어오면 꼭 마감해 주세요.':'링크를 하나 만들어 단톡방에 올리면, 선생님들이 이름·과목·담당 반을 직접 적고 들어와요.'}</p><div class="row">${S.join?'<button class="btn" data-jn="copy" style="flex:1">💬 단톡방 문구 복사</button><button class="btn alt" data-jn="close">가입 마감</button><button class="mini" data-jn="new">새 링크</button>':'<button class="btn" data-jn="open" style="flex:1">가입 링크 만들기</button>'}</div></div>`;
 const teamMsg=x=>`[WeQuiz] ${x.name} 선생님 전용 링크입니다.\n${HOME()}?t=${x.key}\n\n1. 링크를 누르면 바로 선생님 화면이 열립니다. (가입·비밀번호 없음)\n2. 맨 아래 '📚 과목 설정'에서 ${x.subj===ENG?'':'단원을 넣고 '}학생용 주소를 복사해 학생들에게 알려 주세요.\n3. 학생들이 문제를 내면 모아보기, 퀴즈 배틀, 인쇄를 쓸 수 있습니다.\n\n※ 위 링크는 학생 이름과 정답이 보이는 선생님용이니 학생에게는 보내지 말아 주세요.`;
-function showTeams(L){S.teams=L;openSheet(`<h2>👩‍🏫 선생님 초대</h2><p class="hint">선생님마다 링크를 하나씩 만들어 보내세요. 받은 분은 누르기만 하면 자기 과목과 담당 반만 볼 수 있어요.</p>
+function showTeams(L){S.teams=L;openSheet(`<h2>👩‍🏫 선생님 초대</h2>${joinBox()}<h4 style="margin:18px 0 0">한 분씩 직접 만들기</h4><p class="hint">받은 분은 누르기만 하면 자기 과목과 담당 반만 볼 수 있어요.</p>
   <div class="two"><div><label class="l" for="tmn">이름</label><input id="tmn" maxlength="20" placeholder="예: 김OO"></div><div><label class="l" for="tms">과목</label><input id="tms" maxlength="12" list="tmsl" placeholder="예: 과학"><datalist id="tmsl">${[...new Set([...S.subs.map(x=>x.n),'국어','수학','사회','역사','도덕','과학','기술가정','정보','음악','미술','체육','한문'])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div></div>
   <label class="l" for="tmc">담당 반 <span class="hint" style="font-weight:400">— 비우면 전체 반</span></label><input id="tmc" placeholder="예: 2-1, 2-2 (학년 전체는 2)"><div class="row"><button class="btn" id="tmsave" style="flex:1">링크 만들기</button></div>
-  ${L.map(x=>{const b=(k,l)=>`<button class="mini" data-tm="${k}" data-id="${esc(x.id)}">${l}</button>`;return `<div class="tmr${x.on?'':' off'}"><h4>${esc(x.name)} · ${esc(x.subj)}${x.on?'':' (끊음)'}</h4><p class="hint" style="margin:0">담당 ${x.cls?esc(x.cls):'전체 반'}</p><div class="row">${x.on?b('copy','💬 카톡 문구 복사')+b('edit','수정')+b('new','새 링크')+b('off','끊기'):b('on','다시 켜기')+b('del','지우기')}</div></div>`}).join('')||'<p class="empty">아직 초대한 선생님이 없어요.</p>'}`)}
+  <h4 style="margin:18px 0 6px">들어온 선생님 ${L.length}명</h4><p class="hint" style="margin:0 0 8px">모르는 이름이 있으면 [끊기]를 누르세요.</p>${L.slice().reverse().map(x=>{const b=(k,l)=>`<button class="mini" data-tm="${k}" data-id="${esc(x.id)}">${l}</button>`;return `<div class="tmr${x.on?'':' off'}"><h4>${esc(x.name)} · ${esc(x.subj)}${x.on?'':' (끊음)'}</h4><p class="hint" style="margin:0">담당 ${x.cls?esc(x.cls):'전체 반'}</p><div class="row">${x.on?b('copy','💬 카톡 문구 복사')+b('edit','수정')+b('new','새 링크')+b('off','끊기'):b('on','다시 켜기')+b('del','지우기')}</div></div>`}).join('')||'<p class="empty">아직 초대한 선생님이 없어요.</p>'}`)}
 
 /* ===== 문제 인쇄 (선생님) ===== */
 const prSel=()=>{const ids=new Set([...document.querySelectorAll('#prlist input:checked')].map(i=>i.value));return (S.prL||[]).filter(q=>ids.has(q.id))};
@@ -1036,9 +1049,18 @@ document.addEventListener('click',async e=>{
     if(id.length<3){toast('아이디는 3자 이상으로 써 주세요.',true);return}if(a.length<4){toast('비밀번호는 4자 이상으로 써 주세요.',true);return}if(a!==b){toast('비밀번호 확인이 달라요.',true);return}
     t.disabled=true;try{await call('setAdmin',S.pw,id,a);toast('관리자 계정을 저장했어요.');closeQ()}catch(err){toast(msg(err),true)}t.disabled=false;return}
   if(t.id==='subset'){openSubset();return}
+  if(t.id==='jgo'){const d=jRead(),w=jBad(d);if(w){toast(w,true);return}t.disabled=true;t.textContent='준비하는 중…';
+    try{const x=await call('joinTeam',QJ,d);S.pw=x.key;S.user={g:'0',c:'0',no:'0',name:'선생님'};try{localStorage.setItem('wq_tk',x.key)}catch(_){}dropJ();await load();loadB();openSubset();toast(x.name+' 선생님, 환영합니다! 전용 링크부터 복사해 두세요.')}
+    catch(err){toast(msg(err),true);t.disabled=false;t.textContent='시작하기'}return}
+  if(t.id==='mecopy'){copyT(HOME()+'?t='+S.pw,'복사했어요. 카톡 ‘나와의 채팅’에 붙여 넣어 두세요.');return}
+  if(t.id==='meopen'){$('#mebox').hidden=!$('#mebox').hidden;return}
+  if(t.id==='mesave'){const d=jRead(),w=jBad(d);if(w){toast(w,true);return}t.disabled=true;try{await call('meEdit',S.pw,d);await load();openSubset();toast('저장했어요.')}catch(err){toast(msg(err),true);t.disabled=false}return}
+  if(t.dataset.jn){const k=t.dataset.jn;if(k==='copy'){copyT(joinMsg(),'복사했어요. 교사 단톡방에 붙여 넣으세요.');return}
+    if(k!=='open'&&!confirm(k==='close'?'가입을 마감할까요? 이미 들어온 선생님은 계속 쓸 수 있어요.':'새 가입 링크를 만들까요? 예전 가입 링크는 바로 못 쓰게 돼요.'))return;
+    t.disabled=true;try{S.join=(await call('joinSet',S.pw,k)).key;showTeams(S.teams);toast(k==='close'?'가입을 마감했어요.':'만들었어요. ‘단톡방 문구 복사’를 눌러 보내세요.')}catch(err){toast(msg(err),true);t.disabled=false}return}
   if(t.id==='subcopy'){copyT($('#suburl').value,'학생용 주소를 복사했어요.');return}
   if(t.id==='unsave'){t.disabled=true;try{setSubs(await call('saveUnits',S.pw,$('#untxt').value.split('\n').map(x=>x.trim()).filter(Boolean)));render();toast('단원을 저장했어요.');closeQ()}catch(err){toast(msg(err),true)}t.disabled=false;return}
-  if(t.id==='tmset'){try{showTeams(await call('teams',S.pw))}catch(err){toast(/bad request/.test(msg(err))?'아직 서버에 설치되지 않았어요.':msg(err),true)}return}
+  if(t.id==='tmset'){try{const L=await call('teams',S.pw);try{S.join=(await call('joinInfo',S.pw)).key}catch(_){S.join=null}showTeams(L)}catch(err){toast(/bad request/.test(msg(err))?'아직 서버에 설치되지 않았어요.':msg(err),true)}return}
   if(t.id==='tmsave'){const d={id:t.dataset.eid||'',name:$('#tmn').value.trim().replace(/\s*(선생님|쌤|샘)$/,''),subj:$('#tms').value.trim(),cls:$('#tmc').value.trim()};if(!d.name||!d.subj){toast('이름과 과목을 써 주세요.',true);return}
     t.disabled=true;try{showTeams(await call('saveTeam',S.pw,d));toast(d.id?'저장했어요.':'링크를 만들었어요. ‘카톡 문구 복사’를 눌러 보내세요.');load()}catch(err){toast(msg(err),true);t.disabled=false}return}
   if(t.dataset.tm){const x=(S.teams||[]).find(v=>v.id===t.dataset.id);if(!x)return;const k=t.dataset.tm;
@@ -1184,5 +1206,6 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='xg'||t.id==='xc'||t.id==='xd'){if(t.id==='xd')S.x.day=t.value;else{S.x[t.id==='xg'?'g':'c']=t.value;S.x.day='';try{localStorage.setItem('wq_x'+(t.id==='xg'?'g':'c'),t.value)}catch(_){}}S.x.ai=null;loadX()}});
 
 buildForm();render();if(TK)toast('선생님 링크로 들어왔어요. 선생님 모드가 켜져 있어요.');if(S.user){load().then(loadB);restoreDraft();loadPs()}else if(HOSTED)call('subjects').then(l=>{setSubs(l);render()}).catch(()=>{});
+if(QJ)openJoin();
 }
 </script></body></html>

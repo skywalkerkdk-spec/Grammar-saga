@@ -39,6 +39,8 @@ function mood(slow){const to=glow();if(S.done&&!bloomed){bloomed=true;world.bloo
 const WALL=[[-38.3,-10.3,-3,.3,7.7],[-3,-10.3,3,.7,9.6],[3,-10.3,36.2,.3,8],[14.6,13.2,26,25.8,3.6],[13.4,37.7,42.3,52.3,11.4],[-12.9,62.8,14.2,83.2,9.4],[59.1,12.8,60,25.8,3],[54,12.8,60,13.3,3],[54,25.2,60,25.8,3],[55.9,13.4,58.2,25,2],[-66,-16.2,-63.4,-15.5,2],[-57.6,-16.2,58,-15.5,2],[-57,-2.8,-54.8,1.8,1.5],[-53.8,-2.8,-51.6,1.8,1.5],[-50.6,-2.8,-48.4,1.8,1.5]];
 // 카메라만 막는 지붕: [.., 윗면, 아랫면]
 const ROOF=[...WALL.map(w=>[...w,0]),[-3.8,.3,3.8,3.8,3.8,2.9],[11.4,12.3,13.8,26.2,4.2,2.7],[11.1,27.8,13.5,40.2,4.2,2.7],[26.6,12.8,29,25.7,4.2,2.7],[51,12.2,60,26.4,5,2.9]];
+window.AdventureGraphics?.garden?.({out,WALL,ROADS,ren});
+window.AdventureGraphics?.exterior?.({out,ren});
 const DOORS=[{id:'m0',f:'main1',n:'본관 동편 입구',x:1.4,z:1,lx:3.4,o:[1.6,9.5],t:'오른쪽 계단\n본관 동편으로'},{id:'w0',f:'west1',n:'본관 서편 입구',x:-1.4,z:1,lx:-3.4,o:[-1.6,9.5],t:'왼쪽 입구\n본관 서편으로'},{id:'m1',f:'main1',n:'교무실 문',x:29.25,z:.5,o:[29.6,9.5]},{id:'m2',f:'main1',n:'본관 계단 문',x:34.5,z:.5,o:[35,9.5]},{id:'c0',f:'cafe',n:'급식실',x:14.4,z:18,o:[8,18]},{id:'s0',f:'south1',n:'남관 정문',x:24.5,z:37.5,o:[24.5,29.5]},{id:'h0',f:'hall',n:'팔공관 문',x:7.6,z:62.5,o:[7.6,53.5]}];
 // ---- 사람 ----
 const HAIRS=[{t:'짧은 머리'},{t:'단발머리',long:1},{t:'묶은 머리',tail:1}];
@@ -54,7 +56,8 @@ function person(L){const g=new T3.Group(),s=L.kid?.9:1,P=(f)=>{const k=new Kit()
  g.userData={head,walk(t,a){legs[0].rotation.x=Math.sin(t)*a;legs[1].rotation.x=-Math.sin(t)*a;arms[0].rotation.x=-Math.sin(t)*a;arms[1].rotation.x=Math.sin(t)*a;body.position.y=head.position.y=Math.abs(Math.cos(t))*a*.05}};return g}
 const lookMe=()=>({hair:'#2a211c',top:'#35507e',bottom:'#2b3440',bag:'#d08a35',kid:1,...HAIRS[S.hair]});
 const SHADOW={hair:'#07080b',top:'#07080b',bottom:'#07080b',skin:'#07080b',black:1};
-let me=person(lookMe()),ghost=null;
+function createPlayer(){return window.AdventureGraphics?.player?.(S.hair) ?? person(lookMe())}
+let me=createPlayer(),ghost=null;
 const beacon=()=>{const k=new Kit();k.add('cone','#ffd23e',0,0,0,.24,.5,.24,Math.PI);return k.mesh(new T3.MeshBasicMaterial({vertexColors:true}))};
 const arrow=(()=>{const k=new Kit();k.tri('#ffd23e',[-.45,0,-.3],[0,0,.75],[0,0,0]);k.tri('#ffd23e',[.45,0,-.3],[0,0,.75],[0,0,0]);const m=k.mesh(new T3.MeshBasicMaterial({vertexColors:true,side:T3.DoubleSide,transparent:true}));m.renderOrder=9;return m})();
 // ---- 장면(바깥, 층별 실내) ----
@@ -121,9 +124,10 @@ function indoor(id){if(SC[id])return SC[id];const F=FLOORS[id],scene=new T3.Scen
  k.box(wallc,tot-.1,0,-DP,tot+.1,2.2,0);W.push([tot-.1,-DP,tot+.1,0,2]);
  const m=k.mesh();m.receiveShadow=true;scene.add(m);scene.background=new T3.Color('#0c1118');scene.fog=new T3.Fog('#0c1118',22,48);
  const h=new T3.HemisphereLight('#dfe8f6','#77716a',S.done?1:.78),d=new T3.DirectionalLight('#ffe9c8',S.done?.45:.28);d.position.set(-6,14,10);scene.add(h,d);
+ window.AdventureGraphics?.interior?.({scene,F,cen,DP});
  return SC[id]={scene,walls:W,npc,spots,cen,tot,tl,name:F.name,F,light:[h,d]}}
 function populate(){for(const q of[...PLACES,...FOLK]){const sc=q.floor==='out'?SC.out:indoor(q.floor);let x,z;if(q.pos)[x,z]=q.pos;else{const c=sc.cen[q.room];x=c[0]+(q.room==='도서실'?-1.5:q.room==='동편 현관'?-.9:q.game?1.2:2.2);z=q.room==='동편 현관'?1.3:q.room==='급식실'?-4.7:q.room==='팔공관'?-3.6:q.room==='도서실'?-1.6:c[1];if(!q.game&&q.room!=='동편 현관')z=-.9;if(q.room==='교무실'||q.room==='보건실'||q.room==='WE클래스'||q.room==='과학실'){x=c[0];z=-3.9}}
-  const g=person(q.look);g.position.set(x,0,z);g.rotation.y=q.floor==='out'?-Math.PI/2:0;sc.scene.add(g);const b=beacon();b.position.set(x,2.5,z);sc.scene.add(b);sc.npc.push({q,g,b,x,z})}}
+  const g=window.AdventureGraphics?.npc?.(q.id||q.who,q.look)??person(q.look);g.position.set(x,0,z);g.rotation.y=q.floor==='out'?-Math.PI/2:0;sc.scene.add(g);const b=beacon();b.position.set(x,2.5,z);sc.scene.add(b);sc.npc.push({q,g,b,x,z})}}
 // ---- 이동 ----
 const P={x:-60.5,z:-25,a:0,v:0,t:0},K={},J={x:0,y:0,id:null},V={a:Math.PI,p:.36,d:7.5,drag:null,hold:0};
 const hit=(x,z,W)=>{for(const w of W)if(x>w[0]-.36&&x<w[2]+.36&&z>w[1]-.36&&z<w[3]+.36)return w;return null};
@@ -199,7 +203,7 @@ async function finale(){const s=SC.main2;if(!all()){await talk('역사자료실'
  await talk('???',['…다 모아 왔구나.','도망치지 않고, 끝까지.']);await talk(S.name,['누, 누구세요? 왜 저한테 이런 쪽지를 보낸 거예요?']);await talk('???',['네가 읽은 건 절반뿐이야.','찢어진 나머지 절반은, 내가 가지고 있거든.']);
  busy=true;const F=$('fin'),p=$('fp');p.textContent='';F.hidden=false;F.classList.remove('w');F.style.background=ART.meet?`linear-gradient(rgba(5,7,11,.55),rgba(5,7,11,.55)),url(${ART.meet.src}) center/cover`:'';let first=true;
  for(const q of[...list(),GATE]){const d=document.createElement('div');d.innerHTML='<i></i> <u></u>';d.children[0].textContent=q.scary;d.children[1].textContent=q.warm;p.append(d);d.scrollIntoView({block:'end',behavior:'smooth'});await wait(first?1500:700);if(first){warmSong();F.classList.add('w');if(ART.reveal)F.style.background=`url(${ART.reveal.src}) center/cover`;first=false}d.classList.add('on');[523,659].forEach((f,k)=>beep(f,.7,'sine',.07,0,k*.18));await wait(1300);const b=document.createElement('button');b.className='big';b.textContent=q===GATE?'편지를 내려놓는다':'다음 쪽지를 맞춘다';p.append(b);b.scrollIntoView({block:'end',behavior:'smooth'});await click([b]);b.remove()}
- F.hidden=true;s.scene.remove(g);const A=person({...lookMe(),kid:0,bag:0,top:'#e9ddc7',bottom:'#4b5563'});A.position.copy(g.position);A.scale.setScalar(1.12);s.scene.add(A);s.light.forEach((l,i)=>{l.intensity=[.85,.35][i]});s.scene.background.set('#f3d9bf');s.scene.fog.color.set('#f3d9bf');S.done=true;save();
+ F.hidden=true;s.scene.remove(g);let A=window.AdventureGraphics?.future?.(S.hair);if(!A){A=person({...lookMe(),kid:0,bag:0,top:'#e9ddc7',bottom:'#4b5563'});A.scale.setScalar(1.12)}A.position.copy(g.position);s.scene.add(A);s.light.forEach((l,i)=>{l.intensity=[.85,.35][i]});s.scene.background.set('#f3d9bf');s.scene.fog.color.set('#f3d9bf');S.done=true;save();
  await talk('???',[LAST_LINE.scary]);A.userData.turn=1;turning=A;await wait(900);await talk('20년 뒤의 '+S.name,[LAST_LINE.warm]);for(const[w,l]of GROW)await talk(w==='나'?S.name:'20년 뒤의 '+S.name,l);
  busy=true;$('tcb').textContent='20년 뒤에서 온 편지';$('tc').hidden=false;await wait(60);$('tc').classList.add('on');[523,659,784,1047].forEach((f,k)=>beep(f,1.2,'sine',.08,0,.3+k*.22));await wait(4600);$('tc').classList.remove('on');await wait(1200);$('tc').hidden=true;busy=true;$('mis').hidden=false;if(!S.tn)await homeroom(false);await essay();save();$('mis').hidden=true;
  await talk('20년 뒤의 '+S.name,['그래, 바로 이 편지였어. 덕분에 여기까지 왔어.','입학 축하해, '+S.name+'. 20년 뒤에 만나자.']);certificate()}
@@ -246,7 +250,7 @@ const close=()=>{$('jr').hidden=true;busy=false;hud()};$('jx').onclick=close;
 const pickRow=(id,label,arr,get,set)=>{const r=$(id);r.innerHTML='<label></label>';r.firstChild.textContent=label;const bs=arr.map((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{set(i);up()};r.append(b);return b});const up=()=>bs.forEach((b,i)=>b.setAttribute('aria-pressed',get()===i));up()};
 const old=store.get();
 let pre={hair:0,short:0};pickRow('oH','내 모습',HAIRS.map(h=>h.t),()=>pre.hair,i=>pre.hair=i);pickRow('oL','탐험 길이',['전체 · 쪽지 8장','짧게 · 쪽지 4장'],()=>pre.short,i=>pre.short=i);
-function begin(){audio();SC[here].scene.remove(me);me=person(lookMe());$('title').hidden=true;$('play').hidden=false;out.add(me,arrow);slip.visible=slipB.visible=!S.gate;mood();if(S.done){for(const id in SC)SC[id].light?.forEach((l,i)=>l.intensity=[.9,.4][i]);const W=SC.main2.walls,i=W.indexOf(SC.main2.cen.lock);if(i>=0)W.splice(i,1);warmSong()}V.a=Math.PI;camSnap=true;busy=false;hud();if(ADMIN)$('adm').hidden=false}
+function begin(){audio();SC[here].scene.remove(me);me=createPlayer();$('title').hidden=true;$('play').hidden=false;out.add(me,arrow);slip.visible=slipB.visible=!S.gate;mood();if(S.done){for(const id in SC)SC[id].light?.forEach((l,i)=>l.intensity=[.9,.4][i]);const W=SC.main2.walls,i=W.indexOf(SC.main2.cen.lock);if(i>=0)W.splice(i,1);warmSong()}V.a=Math.PI;camSnap=true;busy=false;hud();if(ADMIN)$('adm').hidden=false}
 $('bNew').onclick=()=>{const n=$('nm').value.trim();if(!n){say1('이름을 먼저 적어 주세요.');$('nm').focus();return}S={name:n,hair:pre.hair,short:!!pre.short,got:[],gate:false,done:false,line:'',first:{},tn:'',ts:''};document.activeElement?.blur();save();begin();say1('왼쪽을 끌면 걷고, 오른쪽을 끌면 둘러봅니다. (컴퓨터: 방향키, E)',5000)};
 if(old?.name){$('nm').value=old.name;$('bCon').hidden=false;$('bCon').textContent=`이어서 하기 (${old.name}, 쪽지 ${old.got.length}장)`;$('bCon').onclick=()=>{S={...S,...old};begin();if(S.gate){P.x=-45;P.z=8.5;P.a=Math.PI/2;V.a=P.a+Math.PI}}}
 $('aA').onclick=()=>{S.gate=true;slip.visible=slipB.visible=false;S.got=list().map(p=>p.id);save();hud();mood(true)};$('aH').onclick=()=>go('main2',SC.main2.cen['역사자료실'][0],2.6,Math.PI);$('aN').onclick=()=>{const t=target();if(t)go(t.floor,t.xy[0]+(t.floor==='out'?-2:0),t.xy[1]+(t.floor==='out'?0:1.6),Math.PI)};

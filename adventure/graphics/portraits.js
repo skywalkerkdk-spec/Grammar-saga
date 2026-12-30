@@ -10,7 +10,7 @@
     ["it-aide","정보실무원","south3","진로실·정보실",[34,-1.25],"#36496f","gl","컴퓨터에 문제가 생기면 자리 번호를 확인해서 알려 주세요."],
     ["music-teacher","음악 선생님","south3","음악실",[45,-2.3],"#d0768d","l","방금 피아노 소리를 들었나요? 아직 아무도 건반을 누르지 않았는데…"],
     ["admin-officer","행정실 주사님","west1","행정실",[13.4,-1.4],"#586872","","학교생활에 필요한 서류가 있으면 행정실에 들러 주세요."],
-    ["art-teacher","미술 선생님","south1","미술실",[4.5,-3.25],"#b57637","","지금 창밖의 안개를 그린다면 어떤 색을 섞고 싶나요?"],
+    ["art-teacher","미술 선생님","south1","미술실",[4.5,-3.25],"#b57637","g","지금 창밖의 안개를 그린다면 어떤 색을 섞고 싶나요?"],
     ["broadcast-boy","방송반 학생","west1","방송실",[26.3,-2.7],"#3062b0","k","마이크 테스트, 하나, 둘! 내 목소리 잘 들려?"],
     ["broadcast-girl","방송반 아나운서","west1","방송실",[29.7,-2.7],"#8966ad","kl","곧 입학식 안내 방송을 시작할 거야. 귀를 기울여 봐!"],
     ["student-1-1","1학년 1반 학생","main2","1학년 1반",[30.2,-0.9],"#4f8a8a","kl","여기가 1반이야."],
@@ -30,7 +30,7 @@
         (q.who===who || (face.startsWith('student-') && q.look?.kid && !q.face)));
       if(old){old.face=face;continue}
       const look={hair:face==='principal'?'#53505a':face==='art-teacher'?'#121217':'#33252a',top,bottom:'#303846',
-        kid:flags.includes('k'),long:flags.includes('l'),glass:flags.includes('g')};
+        kid:flags.includes('k'),long:flags.includes('l'),glass:flags.includes('g'),wideFrames:face==='english-teacher'};
       folk.push({face,who,floor,room,pos,look,say:[line]});
     }
     const seniors={'cafe2':'senior-cafe','out2':'senior-yard','out3':'senior-gate','south32':'senior-music'};

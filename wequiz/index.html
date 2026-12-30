@@ -190,7 +190,7 @@ footer button{border:0;background:none;color:var(--mute);text-decoration:underli
 .tbar{height:10px;background:var(--pink);border-radius:5px;overflow:hidden;margin:6px 0 0;width:100%}.tbar i{display:block;height:100%;background:var(--ok);border-radius:5px;transition:width 1s linear,background .3s}.tbar i.mid{background:#f2b400}.tbar i.low{background:var(--bad)}
 .bhead>div:first-child{flex:1}
 .brep{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}.brep textarea{min-height:64px;font-size:15px;margin:6px 0}
-.sheet.wide{width:min(1500px,100%)}
+.sheet.wide:not(.full){width:min(1500px,100%)}
 .bflash{font-weight:800;font-size:14px;min-height:20px}.bflash.ok{color:var(--ok)}.bflash.bad{color:var(--bad)}
 .rv{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;border-left:6px solid var(--bad)}.rv.ok{border-left-color:var(--ok)}
 .rv h4{margin:4px 0 8px;font-size:16px}.rv .passage{font-size:15px;padding:12px 14px;max-height:320px;overflow:auto}.rv .opt{min-height:40px;padding:6px 10px;cursor:default}
@@ -710,7 +710,7 @@ function openQ(id){
    (p?`<div class="passage">${p}</div>`:'')+
    (q.type==='mc'?mcHint(q)+`<div id="ops" class="ops">${q.opts.map((o,i)=>`<button class="opt" data-i="${i+1}"><span class="bub">${i+1}</span><span>${esc(o)}</span></button>`).join('')}</div>`:saIn('sa',nB(q)))+
    `<div id="res"></div><div class="row" id="act"><button class="btn" id="go" style="flex:1">제출</button></div><p class="by">${S.teacher?'출제 '+mk({g:q.g,c:q.cls,no:q.no,name:q.name}):''}${q.own?(S.teacher?' · ':'')+'내가 낸 문제라 기록에는 남지 않아요':''}</p>`;S.solved=false;
-  $('#sheet').hidden=false;document.body.classList.add('lock');$('.sheet').scrollTop=0;fitOps();
+  $('#sheet').hidden=false;document.body.classList.add('lock');$('#sheet>.sheet').scrollTop=0;fitOps();
 }
 function bigQ(q){
   const p=rich(q.passage),o=q.type==='mc'?q.opts:[];const mx=Math.max(0,...o.map(x=>String(x).length));
@@ -726,10 +726,10 @@ function bigQ(q){
     if(b.dataset.bq){fs=Math.max(16,Math.min(60,fs+(+b.dataset.bq)*4));d.style.setProperty('--bq',fs+'px');try{localStorage.setItem('wq_bq',fs)}catch(_){}}});
 }
 function fitOps(){const o=$('#sv .ops');if(o){const m=Math.max(0,...[...o.querySelectorAll('.opt')].map(b=>b.textContent.trim().length-1));o.classList.remove('two','three');if(m<=12)o.classList.add('three');else if(m<=34)o.classList.add('two')}
-  const sh=$('.sheet'),on=!!S.full;sh.classList.toggle('full',on);$('#sheet').classList.toggle('full',on);sh.style.setProperty('--bq',(S.bq||28)+'px');const b=$('#bigbtn');if(b){b.textContent=on?'↙ 원래 크기':'⛶ 화면 가득';b.hidden=!!S.boardId||!!S.rvId&&!S.cur&&!B}}
+  const sh=$('#sheet>.sheet'),on=!!S.full;sh.classList.toggle('full',on);$('#sheet').classList.toggle('full',on);sh.style.setProperty('--bq',(S.bq||28)+'px');const b=$('#bigbtn');if(b){b.textContent=on?'↙ 원래 크기':'⛶ 화면 가득';b.hidden=!!S.boardId||!!S.rvId&&!S.cur&&!B}}
 try{S.full=localStorage.getItem('wq_full')==='1';S.bq=+(localStorage.getItem('wq_bq')||0)||28}catch(_){}
 function closeBig(){const d=$('#bigq');if(d)d.remove();try{document.fullscreenElement&&document.exitFullscreen()}catch(_){}}
-function closeQ(){$('.sheet').classList.remove('wide','full');$('#sheet').classList.remove('full');try{document.fullscreenElement&&document.exitFullscreen()}catch(_){};$('#sheet').hidden=true;document.body.classList.remove('lock');S.cur=null;clearInterval(S.poll);S.boardId=null;B=null;render();if(S.tab==='battle')loadB()}
+function closeQ(){$('#sheet>.sheet').classList.remove('wide','full');$('#sheet').classList.remove('full');try{document.fullscreenElement&&document.exitFullscreen()}catch(_){};$('#sheet').hidden=true;document.body.classList.remove('lock');S.cur=null;clearInterval(S.poll);S.boardId=null;B=null;render();if(S.tab==='battle')loadB()}
 function nextQ(){
   const c=S.qs.filter(q=>!q.own&&!q.hidden&&q.mine!==true&&(!S.cur||q.id!==S.cur.id)&&(!S.g||q.g===S.g)&&(!S.cl||q.cls===S.cl)&&(!S.tag||q.tag===S.tag));
   if(!c.length){toast(S.qs.length?'이 범위에서 더 풀 문제가 없어요!':'아직 문제가 없어요.');if(S.cur)closeQ();return}
@@ -760,7 +760,7 @@ const nowS=()=>Date.now()+S.off;
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const kindLabel=b=>b.kind==='class'?`${esc(b.g)}학년 ${esc(b.c)}반 · 반별 배틀`:`${esc(b.g)}학년 · 반 대항 배틀`;
 const isMe=p=>!!S.user&&[p.g,p.c,p.no,p.name].map(String).join('|')===[S.user.g,S.user.c,S.user.no,S.user.name].map(String).join('|');
-function openSheet(h){$('.sheet').classList.remove('full');$('#sheet').classList.remove('full');const bb=$('#bigbtn');if(bb)bb.hidden=true;$('#sv').innerHTML=h;$('#sheet').hidden=false;document.body.classList.add('lock');$('.sheet').scrollTop=0}
+function openSheet(h){$('#sheet>.sheet').classList.remove('full');$('#sheet').classList.remove('full');const bb=$('#bigbtn');if(bb)bb.hidden=true;$('#sv').innerHTML=h;$('#sheet').hidden=false;document.body.classList.add('lock');$('#sheet>.sheet').scrollTop=0}
 
 async function loadB(){
   if(!S.user)return;
@@ -817,7 +817,7 @@ function playQ(){
   <h2>${esc(q.stem)}</h2>${p?`<div class="passage">${p}</div>`:''}`+
   (q.type==='mc'?mcHint(q)+`<div class="ops">${q.opts.map((o,i)=>`<button class="opt" data-i="${i+1}"><span class="bub">${i+1}</span><span>${esc(o)}</span></button>`).join('')}</div>`:saIn('bsa',nB(q)))+
   `<div class="row"><button class="btn" id="bgo" style="flex:1">제출</button></div><div id="bres"></div><div class="brep"><button class="mini" id="brep1">🚨 문제에 오류가 있어요</button><div id="brepf" hidden><textarea id="brepwhy" maxlength="300" placeholder="어디가 왜 잘못됐는지 써 주세요 (필수) 예: 정답이 없어요"></textarea><div class="row" style="margin-top:0"><button class="btn bad2" id="brep2">신고하고 다음 문제로</button><button class="btn alt" id="brep0">취소</button></div><p class="hint">신고는 실명이에요(출제자·선생님께 이름이 보여요). 신고한 문제는 점수 없이 넘어가요.</p></div></div>`;
-  $('.sheet').scrollTop=0;fitOps();
+  $('#sheet>.sheet').scrollTop=0;fitOps();
 }
 async function bSubmit(){
   if(!B||B.over)return;const q=B.qs[0];
@@ -842,7 +842,7 @@ async function sendB(b,q,r,rec){
   b.pend--;if(b.over&&!b.pend&&S.boardId===b.id&&S.boardFin)drawBoard();
 }
 async function showBoard(id,fin){
-  clearInterval(S.poll);S.boardId=id;S.boardFin=!!fin;$('.sheet').classList.toggle('wide',!!S.teacher);
+  clearInterval(S.poll);S.boardId=id;S.boardFin=!!fin;$('#sheet>.sheet').classList.toggle('wide',!!S.teacher);
   if($('#sheet').hidden)openSheet('<p class="empty">순위를 불러오는 중…</p>');else $('#sv').innerHTML='<p class="empty">순위를 불러오는 중…</p>';
   await drawBoard();
   S.poll=setInterval(()=>{if(S.boardId===id)drawBoard()},10000);
@@ -861,7 +861,7 @@ async function showReview(id,all){
       else{const mine=(Array.isArray(x.resp)?x.resp:[x.resp]).map(v=>String(v||'').trim()||'(빈칸)').join(' / ');
         body=`<p><span class="mine">내 답:</span> ${esc(mine)}</p><p><b style="color:var(--ok)">정답:</b> ${esc(x.ansText)}</p>`}
       return `<div class="rv${x.ok?' ok':''}"><div class="meta"><span class="st ${x.ok?'ok':'bad'}">${x.ok?'정답':'오답'}</span></div><h4>${esc(x.stem)}</h4>${p?`<div class="passage">${p}</div>`:''}${body}${x.exp?`<div class="ex"><b>해설</b> ${esc(x.exp)}</div>`:''}</div>`}).join('');
-    $('#sv').innerHTML=h;$('.sheet').scrollTop=0;
+    $('#sv').innerHTML=h;$('#sheet>.sheet').scrollTop=0;
   }catch(e){$('#sv').innerHTML='<p class="empty">'+esc(msg(e))+'</p>'}
 }
 function mountain(d,t){

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 // 새 버전 확인: 기기에 저장된 예전 화면이면 최신 버전으로 한 번 다시 연다. 올릴 때 VER와 version.txt를 함께 올린다.
-const VER=36;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
+const VER=37;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 input,textarea{background:#0d131b;border:1px solid #5b6b7d;border-radius:10px;min-height:50px;padding:0 14px;width:100%;font-size:19px;user-select:text;-webkit-user-select:text}
 .smap svg{display:block;width:100%;max-height:40vh;background:#2a3a34;border-radius:12px;margin:8px 0 0}.smap text{fill:#fff;font-weight:700;text-anchor:middle;font-family:'Noto Sans KR',sans-serif}
 .bk{animation:bk .9s ease-in-out infinite}@keyframes bk{50%{opacity:.12}}
-.op{display:grid;gap:8px;margin-top:12px}.op.c{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.op button{font-size:18px;padding:8px 14px;color:#fff}.op button.ok{background:#1f7a4d}.op button.no{background:#8f2b2b}.op button:disabled{opacity:.55}.op button.ok:disabled,.op button.no:disabled{opacity:1}
+.op{display:grid;gap:8px;margin-top:12px}.op.c{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.op button{font-size:18px;padding:8px 14px;color:#fff}.op button.ans{background:#1f7a4d;outline:3px solid #ffe14d}.op button.ok{background:#1f7a4d}.op button.no{background:#8f2b2b}.op button:disabled{opacity:.55}.op button.ok:disabled,.op button.no:disabled{opacity:1}
 #mm{min-height:28px;margin:10px 0 0;color:var(--gold)}
 .note{background:var(--paper);color:#241d14;font:27px/1.4 'Nanum Pen Script','Gowun Batang',cursive;padding:22px 24px;margin:6px 0;clip-path:polygon(0 2%,100% 0,98% 12%,100% 24%,97% 38%,100% 52%,97% 66%,100% 80%,98% 100%,1% 98%)}
 .note.s{color:var(--blood)}
@@ -82,7 +82,7 @@ textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 <div class="ov" id="fin" hidden><div class="pp" id="fp"></div></div>
 <div class="ov" id="cert" hidden><div class="card" id="cb"></div></div>
 <script>document.getElementById('ver').textContent='버전 '+VER</script>
-<script src="content.js?v=36"></script><script src="../defense/three.min.js"></script><script src="school.js?v=34"></script>
+<script src="content.js?v=37"></script><script src="../defense/three.min.js"></script><script src="school.js?v=34"></script>
 <script src="graphics/student.js?v=4"></script>
 <script src="graphics/garden.js?v=5"></script>
 <script src="graphics/exterior.js?v=3"></script>
@@ -90,5 +90,5 @@ textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 <script src="graphics/portraits.js?v=1"></script>
 <script src="graphics-guard.js?v=1"></script>
 <script src="graphics/title-starlight.js?v=1"></script>
-<script src="game.js?v=36"></script>
+<script src="game.js?v=37"></script>
 </body></html>

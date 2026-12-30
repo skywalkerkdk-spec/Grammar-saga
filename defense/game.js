@@ -31,7 +31,7 @@ chalk:['가장 앞선 몬스터 하나를 빠르게 맞힙니다. 값이 싸서 
 snow:['하얀 거품을 맞은 몬스터가 1.8초 동안 느려집니다. 스마트폰과 알람시계에는 안 통합니다.',1,4,2],
 brush:['국어: 먹물 묻은 몬스터는 4초 동안 피해를 더 받습니다. 센 유닛 옆에 놓으세요.',2,4,3],
 ladle:['떨어진 곳 주변을 한꺼번에 공격합니다. 몰려올 때 강합니다.',3,2,3],
-card:['영어: 명령어가 무작위로 나옵니다. STOP 멈춤, SLOW 느리게, BOOM 3배 피해, BACK 뒤로(6초에 한 번).',2,4,3],
+card:['영어: 카드로 하나를 공격하고, 6초마다 BACK!으로 맞은 적을 뒤로 돌려보냅니다. 강화하면 더 멀리 보냅니다.',2,4,3],
 speak:['사거리 안의 모든 몬스터를 동시에 공격합니다. 대신 사거리가 짧습니다.',2,3,1],
 globe:['사회: 떨어진 곳으로 주변 적을 끌어모읍니다. 국자 대포나 플라스크와 함께 쓰면 강합니다.',2,1,3],
 code:['정보: 전기가 적에서 적으로 튑니다(처음에는 4마리까지). 줄지어 오는 적에게 강합니다.',3,3,3],
@@ -51,14 +51,14 @@ late:{n:'지각 유령',hp:32,sp:88,g:6,m:.5,t:'빠름',x:'지각할까 봐 아�
 rat:{n:'새치기 쥐',hp:20,sp:74,g:3,z:.8,t:'떼',x:'약하지만 한꺼번에 우르르 몰려옵니다. 범위 공격이 좋습니다.'},
 work:{n:'숙제 괴물',hp:135,sp:34,g:12,p:.65,t:'단단함',x:'두꺼운 책이라 물리 공격이 잘 안 통합니다.'},
 bat:{n:'벼락치기 박쥐',hp:50,sp:40,g:8,fly:1,t:'돌진',x:'느긋하게 날다가 3초마다 갑자기 확 돌진합니다.'},
-phone:{n:'딴짓 스마트폰',hp:80,sp:58,g:10,m:.5,noslow:1,t:'감속 무시',x:'소화기 거품이나 SLOW에 느려지지 않습니다.'},
+phone:{n:'딴짓 스마트폰',hp:80,sp:58,g:10,m:.5,noslow:1,t:'감속 무시',x:'소화기 거품에 느려지지 않습니다.'},
 eraser:{n:'지우개 슬라임',hp:85,sp:42,g:7,t:'분열',x:'쓰러지면 작은 지우개 2개로 갈라집니다.'},
 mini:{n:'지우개 조각',hp:28,sp:62,g:2,z:.6,x:'지우개 슬라임이 갈라져 나온 조각입니다.'},
 ninja:{n:'커닝 닌자',hp:70,sp:58,g:11,t:'은신',x:'주기적으로 투명해져 유닛이 겨냥할 수 없습니다. 스피커나 범위 공격은 맞습니다.'},
 parrot:{n:'수다쟁이 앵무새',hp:90,sp:46,g:15,m:.3,fly:1,t:'응원',x:'주변 적을 30% 빠르게 만듭니다. 먼저 잡으세요.'},
 faker:{n:'꾀병 환자',hp:115,sp:42,g:13,t:'회복',x:'잠시라도 안 맞으면 체력이 빠르게 차오릅니다.'},
 zombie:{n:'미루기 좀비',hp:95,sp:38,g:13,t:'부활',x:'쓰러져도 체력 절반으로 한 번 더 일어납니다.'},
-alarm:{n:'알람시계',hp:85,sp:56,g:12,p:.5,noslow:1,nostop:1,t:'정지 무시',x:'재우기, 멈춤, 종소리, 감속이 모두 안 통합니다.'},
+alarm:{n:'알람시계',hp:85,sp:56,g:12,p:.5,noslow:1,nostop:1,t:'정지 무시',x:'재우기, 종소리, 감속이 모두 안 통합니다.'},
 locker:{n:'사물함 골렘',hp:250,sp:26,g:24,p:.4,m:.4,t:'철벽',x:'체력이 많고 물리와 마법을 모두 막습니다. 먹물 붓이 도움이 됩니다.'},
 boss:{n:'중간고사 대마왕',hp:1000,sp:27,g:120,p:.55,boss:1,t:'소환',x:'첫 번째 보스. 9초마다 졸음 몬스터를 불러냅니다.'},
 witch:{n:'수행평가 마녀',hp:950,sp:28,g:130,m:.5,boss:1,t:'치유',x:'두 번째 보스. 7초마다 주변 적의 체력을 채워 줍니다.'},
@@ -67,7 +67,7 @@ const BOSSES=['boss','witch','final'],bossOf=w=>BOSSES[((w/5|0)-1)%3];
 const defOf=k=>({p:FOE[k].p||0,m:FOE[k].m||0});
 const foeTag=k=>{const f=FOE[k];return(f.p?' <em class="p">물리 방어</em>':'')+(f.m?' <em class="m">마법 방어</em>':'')+(f.t?` <em class="t2">${f.t}</em>`:'')};
 for(const k in FOE)FOE[k].sp/=U;
-const DIF={쉬움:[.62,30,260],보통:[1,20,220],어려움:[1.15,12,220]};
+const DIF={쉬움:[.62,30,260],보통:[1,20,220],어려움:[1.08,12,220]};
 const LAST=15;
 let opt={d:'보통',q:'1'},G=null,sel=null,speed=1,paused=true,snd=true,saved=null,T=0;
 const store={get(k){try{return JSON.parse(localStorage.getItem('gsdef.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('gsdef.'+k,JSON.stringify(v))}catch{}}};
@@ -103,14 +103,14 @@ function waveList(w){const q=[];let L=WAVES[w-1];if(!L){ // 무한 모드: 웨�
   let r=w*7919;const R=()=>(r=(r*16807)%2147483647)/2147483647,K=Object.keys(FOE).filter(k=>!FOE[k].boss&&k!=='mini').sort(()=>R()-.5).slice(0,5);L=K.map(k=>[k,Math.max(2,Math.round((3600+w*90)/5/FOE[k].hp))])}
  L.forEach(([k,n],i)=>{const gap=k==='rat'?.32:Math.min(1.5,Math.max(.45,13/n));for(let j=0;j<n;j++)q.push([i*2.6+j*gap,k])});
  if(w%5===0)for(let i=0;i<(w>15?Math.floor(w/5)-1:1);i++)q.push([9+i*6,w>15?BOSSES[(w/5+i)%3|0]:bossOf(w)]);return q.sort((a,b)=>a[0]-b[0])}
-const HPB=.89;const hpMul=w=>DIF[opt.d][0]*HPB*(1+.17*(w-1)+.04*(w-1)**2)*(w>15?1.1**(w-15):1);
+const HPB=.87;const hpMul=w=>DIF[opt.d][0]*HPB*(1+.17*(w-1)+.04*(w-1)**2)*(w>15?1.1**(w-15):1);
 function nextWave(){if(G.on||G.over)return;G.wave++;{const k=G.wave%5===0?'boss':'battle';if(k!==musKind)song(k)}G.on=true;G.tm=0;G.queue=waveList(G.wave);sel=null;say(G.wave%5===0?`웨이브 ${G.wave}: ${FOE[bossOf(G.wave)].n} 등장!`:`웨이브 ${G.wave} 시작`);tune([392,523,659],.1);ui()}
-function mk(k,o){const f=FOE[k],hp=f.hp*hpMul(G.wave)*(f.boss?.32+G.wave*.025:1);G.foes.push({k,def:defOf(k,G.wave),hp,max:hp,r:f.boss?(G.wave/5|0)%4:o?0:G.alt=((G.alt??3)+1)%4,d:0,slow:0,dot:0,dotT:0,off:(Math.random()-.5)*2.2,ph:Math.random()*9,hit:0,age:Math.random()*2,lh:-9,...o})}
+function mk(k,o){const f=FOE[k],hp=f.hp*hpMul(G.wave)*(f.boss?.27+G.wave*.022:1);G.foes.push({k,def:defOf(k,G.wave),hp,max:hp,r:f.boss?(G.wave/5|0)%4:o?0:G.alt=((G.alt??3)+1)%4,d:0,slow:0,dot:0,dotT:0,off:(Math.random()-.5)*2.2,ph:Math.random()*9,hit:0,age:Math.random()*2,lh:-9,...o})}
 const brood=(e,k,n)=>{for(let i=0;i<n;i++)mk(k,{r:e.r,d:Math.max(0,e.d-1.2*i-.5),off:(Math.random()-.5)*2.6})};
 function hurt(e,n,k){if(e.hp<=0)return;const ty=k&&TOW[k].ty,df=ty?e.def[ty]||0:0;n*=1-df;if(df>.4&&T-(e.bt||-9)>1.6&&Math.random()<.5){e.bt=T;word(e,'막음','#c9d3da')}if(e.ink>0)n*=1+e.inkP;e.hp-=n;e.hit=.1;e.lh=e.age;if(e.hp<=0&&e.k==='zombie'&&!e.rev){e.rev=1;e.hp=e.max*.5;e.nap=1;e.dotT=0;word(e,'부활!','#8fe06a');return}if(e.hp<=0){if(e.k==='eraser')brood(e,'mini',2);const f=FOE[e.k],[x,y]=pos(e);G.gold+=f.g;G.kills++;G.fx.push({t:.8,m:.8,x,y,k:'txt',s:'+'+f.g});for(let i=0;i<(f.boss?30:8);i++)G.fx.push({t:.5,m:.5,x,y,h:1.5,k:'bit',vx:(Math.random()-.5)*13,vy:(Math.random()-.5)*13,vh:5+Math.random()*7,c:['#fff','#ffd23e','#dc402a'][i%3]});pew(300,.12,'triangle',.07,90);hud()}}
 const pos=e=>{const p=at(ROUTES[e.r],e.d);const o=e.off*slim(p[0],p[1]);return[p[0]+Math.cos(p[2])*o,p[1]-Math.sin(p[2])*o,p[2]]},left=e=>ROUTES[e.r].len-e.d;
 const stat=t=>{const b=TOW[t.k];return{dmg:b.dmg*MULT[t.lv-1],range:b.range*(1+.1*(t.lv-1))*HIGH[SLOTS[t.s][5]-1],rate:b.rate*(t.k==='turtle'?RELOAD[t.lv-1]:1-.08*(t.lv-1))}};
-const power=(t,lv=t.lv)=>t.k==='gaya'?`우리 유닛 속도 +${Math.round(100/(1-GAYA[lv-1])-100)}%`:t.k==='mic'?`${NAP[lv-1]}초 재우기`:`공격력 ${Math.round(TOW[t.k].dmg*MULT[lv-1])}`+(t.k==='turtle'?`, 탄속 ${SHELL[lv-1]}배, ${(TOW.turtle.rate*RELOAD[lv-1]).toFixed(1)}초마다 발사`:'')+(t.k==='code'?`, ${CHAIN[lv-1]}마리까지 튐`:'')+(t.k==='brush'?`, 추가 피해 +${INK[lv-1]*100}%`:'');
+const power=(t,lv=t.lv)=>t.k==='gaya'?`우리 유닛 속도 +${Math.round(100/(1-GAYA[lv-1])-100)}%`:t.k==='mic'?`${NAP[lv-1]}초 재우기`:`공격력 ${Math.round(TOW[t.k].dmg*MULT[lv-1])}`+(t.k==='turtle'?`, 탄속 ${SHELL[lv-1]}배, ${(TOW.turtle.rate*RELOAD[lv-1]).toFixed(1)}초마다 발사`:'')+(t.k==='card'?`, 6초마다 ${3+lv*1.5}m 뒤로`:'')+(t.k==='code'?`, ${CHAIN[lv-1]}마리까지 튐`:'')+(t.k==='brush'?`, 추가 피해 +${INK[lv-1]*100}%`:'');
 const cheer=t=>{let b=0;const[x,y]=SLOTS[t.s];for(const g of G.tw)if(g.k==='gaya'&&g!==t&&Math.hypot(SLOTS[g.s][0]-x,SLOTS[g.s][1]-y)<stat(g).range)b=Math.max(b,GAYA[g.lv-1]);return b};
 const word=(e,s,c)=>{const[x,y]=pos(e);G.fx.push({t:.9,m:.9,x,y,k:'txt',s,c})};
 function fire(t,e){const s=stat(t),b=TOW[t.k],[x,y]=SLOTS[t.s],[ex,ey]=pos(e);t.kick=1;t.face=Math.atan2(ex-x,ey-y);
@@ -141,7 +141,7 @@ function step(dt){if(!G||G.over)return;
   if(s.k==='chalk'){hurt(s.e,s.dmg,s.k);G.fx.push({t:.2,m:.2,x:s.tx,y:s.ty,k:'puff',c:'#ffffff',r:.8})}
   if(s.k==='snow'){for(const e of near(2.4)){e.slow=1.8;e.sf=[.55,.45,.35][s.lv-1];hurt(e,s.dmg,s.k)}G.fx.push({t:.35,m:.35,x:s.tx,y:s.ty,k:'puff',c:'#d8efff',r:2.2})}
   if(s.k==='compass'){hurt(s.e,s.dmg,s.k);G.fx.push({t:.15,m:.15,x:s.tx,y:s.ty,k:'puff',c:'#ffd23e',r:.8})}
-  if(s.k==='card'&&s.e.hp>0){const e=s.e,b=FOE[e.k].boss?.4:1,W=s.src.bk>0?['STOP','SLOW','BOOM']:['STOP','BACK','SLOW','BOOM'],w=W[Math.random()*W.length|0];if(w==='BACK')s.src.bk=BACKCD;word(e,w+'!',{STOP:'#ff6a55',BACK:'#7cc8ff',SLOW:'#c9a6ff',BOOM:'#ffd23e'}[w]);if(w==='STOP')e.nap=Math.max(e.nap||0,(.7+s.lv*.3)*b);if(w==='BACK')e.d=Math.max(0,e.d-(3+s.lv*1.5)*b);if(w==='SLOW'){e.slow=2.5;e.sf=.5}hurt(e,s.dmg*(w==='BOOM'?3:1),s.k);G.fx.push({t:.3,m:.3,x:s.tx,y:s.ty,k:'puff',c:'#ffffff',r:w==='BOOM'?2.2:1.1})}
+  if(s.k==='card'&&s.e.hp>0){const e=s.e,back=!(s.src.bk>0);if(back){s.src.bk=BACKCD;word(e,'BACK!','#7cc8ff');e.d=Math.max(0,e.d-(3+s.lv*1.5)*(FOE[e.k].boss?.4:1))}hurt(e,s.dmg,s.k);G.fx.push({t:.3,m:.3,x:s.tx,y:s.ty,k:'puff',c:'#ffffff',r:back?2:1})}
   if(s.k==='globe'){const R=ROUTES[s.e.r],c=at(R,Math.max(0,s.e.d-2)),P=PULL[s.lv-1];for(const e of near(s.splash)){const O=ROUTES[e.r];let b=e.d,bd=1e9;for(let d=Math.max(0,e.d-9);d<=Math.min(O.len-2,e.d+9);d+=.5){const q=at(O,d),g=Math.hypot(q[0]-c[0],q[1]-c[1]);if(g<bd){bd=g;b=d}}e.pd=Math.max(-P,Math.min(P*.9,b-e.d))*(FOE[e.k].boss?.3:1);hurt(e,s.dmg,s.k)}G.fx.push({t:.5,m:.5,x:c[0],y:c[1],k:'ring',r:s.splash,inw:1,c:'#2f8fe0'})}
   if(s.k==='brush'){for(const e of near(s.splash)){e.ink=4;e.inkP=INK[s.lv-1];hurt(e,s.dmg,s.k)}G.fx.push({t:.45,m:.45,x:s.tx,y:s.ty,k:'puff',c:'#1d1f26',r:s.splash})}
   if(s.k==='turtle'){near(s.splash).forEach(e=>hurt(e,s.dmg,s.k));G.fx.push({t:.5,m:.5,x:s.tx,y:s.ty,k:'puff',c:'#ff7a2e',r:s.splash+1});pew(80,.3,'sawtooth',.07,35)}

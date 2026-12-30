@@ -43,3 +43,4 @@ Mystery in Gongsan과 The First Day of Middle School을 표시합니다. 배경�
 - 급식실은 2026-12-30에 실제 구조로 새로 만들었습니다(game.js의 cafeRoom). interior()는 이 방에 호출되지 않습니다.
 - 급식실과 본관 동편은 땅이 한 단(0.6) 높습니다. 높이는 school.js의 groundH(x,z)가 정하고, garden()과 exterior()가 돌려주는 메시는 게임이 그 높이만큼 올립니다. 새 바깥 소품도 y=0 기준으로 만들고 메시를 돌려주세요.
 - 본관 현관문은 다섯 짝이 아니라 **두 개**입니다(버전 34, exterior.js). 왼쪽 파랑은 본관 서편, 오른쪽 주황은 본관 동편입니다. 간판과 안내판은 game.js가 만듭니다.
+- 야외 농구장 바닥은 **초록색**입니다(school.js, 디펜스 scene.js).

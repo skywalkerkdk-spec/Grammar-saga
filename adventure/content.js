@@ -54,9 +54,9 @@ const FOLK=[
 {floor:'south3',room:'음악실',who:'2학년 선배',look:{hair:'#5a3a28',top:'#b0508a',bottom:'#2c3840',kid:1,long:1},say:['방금 피아노 소리 들었어? 나 말고는 아무도 없었는데…']}];
 // 건물 내부(임시). 본관 1층과 남관 1층은 선생님이 그려 준 그림대로(복도에서 교실을 바라본 방향). [이름, 칸 수, 종류]
 const FLOORS={
-main1:{name:'본관 동편 1층',b:'main',n:1,toilet:'보건실',rooms:[['끝 계단',1,'tower','B'],['교무실',2,'office'],['보건실',1,'health'],['회의실',1,'meet'],['홈베이스',2,'home'],['동편 현관',1,'entry','A']]},
+main1:{name:'본관 동편 1층',b:'main',n:1,toilet:'보건실',rooms:[['동편 계단',1,'tower','B'],['교무실',2,'office'],['보건실',1,'health'],['회의실',1,'meet'],['홈베이스',2,'home'],['동편 현관',1,'entry','A']]},
 west1:{name:'본관 서편 1층',b:'west',n:1,rooms:[['서편 현관',1,'gate','w0'],['행정실',1,'office'],['교장실',1,'boss'],['방송실',1,'cast'],['도서실',2,'library']]},
-main2:{name:'본관 2층',b:'main',n:2,rooms:[['끝 계단',1,'stair','B'],['1학년 3반',1,'class'],['1학년 2반',1,'class'],['1학년 1반',1,'class'],['2학년 3반',1,'class'],['계단',1,'stair','A'],['2학년 2반',1,'class'],['2학년 1반',1,'class'],['역사자료실',2,'history']]},
+main2:{name:'본관 2층',b:'main',n:2,rooms:[['동편 계단',1,'stair','B'],['1학년 3반',1,'class'],['1학년 2반',1,'class'],['1학년 1반',1,'class'],['2학년 3반',1,'class'],['계단',1,'stair','A'],['2학년 2반',1,'class'],['2학년 1반',1,'class'],['역사자료실',2,'history']]},
 south1:{name:'남관 1층',b:'south',n:1,gate:['s0',32.8],st:1,rooms:[['미술실',1.5,'art','L'],['메이커실',.8,'maker'],['여자 탈의실',.8,'change'],['학생 화장실',1,'wc'],['과학준비실',1,'prep'],['과학실',1.5,'science','R']]},
 south2:{name:'남관 2층',b:'south',n:2,st:2,rooms:[['남관 교무실',1.5,'office','L'],['3학년 3반',1.3,'class','D'],['남자 탈의실',1,'change'],['3학년 2반',1.3,'class','D'],['3학년 1반',1.5,'class','R']]},
 south3:{name:'남관 3층',b:'south',n:3,st:3,rooms:[['WE클래스',1.5,'we','L'],['영어실',1.3,'class'],['학생 화장실',1,'wc'],['진로실·정보실',1.3,'com'],['음악실',1.5,'music','R']]},

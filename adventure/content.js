@@ -49,9 +49,9 @@ const FOLK=[
 const FLOORS={
 main1:{name:'본관 1층',b:'main',n:1,toilet:'보건실',rooms:[['끝 계단',1,'tower','B'],['교무실',2,'office'],['보건실',1,'health'],['회의실',1,'meet'],['홈베이스',2,'home'],['현관',1,'entry','A'],['행정실',1,'office'],['교장실',1,'boss'],['도서실',2,'library']]},
 main2:{name:'본관 2층',b:'main',n:2,rooms:[['끝 계단',1,'stair','B'],['1학년 3반',1,'class'],['1학년 2반',1,'class'],['1학년 1반',1,'class'],['2학년 3반',1,'class'],['계단',1,'stair','A'],['2학년 2반',1,'class'],['2학년 1반',1,'class'],['역사자료실',2,'history']]},
-south1:{name:'남관 1층',b:'south',n:1,gate:['s0',29.5],rooms:[['미술실',1.5,'art','L'],['메이커실',.8,'maker'],['여자 탈의실',.8,'change'],['학생 화장실',1,'wc'],['과학준비실',1,'prep'],['과학실',1.5,'science','R']]},
-south2:{name:'남관 2층',b:'south',n:2,rooms:[['계단',1,'stair','A'],['남관 교무실',1,'office'],['3학년 3반',1,'class'],['3학년 2반',1,'class'],['3학년 1반',1,'class']]},
-south3:{name:'남관 3층',b:'south',n:3,rooms:[['계단',1,'stair','A'],['WE클래스',1,'we'],['영어실',1,'class'],['진로실',1,'group'],['음악실',1,'music']]},
+south1:{name:'남관 1층',b:'south',n:1,gate:['s0',32.8],st:1,rooms:[['미술실',1.5,'art','L'],['메이커실',.8,'maker'],['여자 탈의실',.8,'change'],['학생 화장실',1,'wc'],['과학준비실',1,'prep'],['과학실',1.5,'science','R']]},
+south2:{name:'남관 2층',b:'south',n:2,st:2,rooms:[['남관 교무실',1.5,'office','L'],['3학년 3반',1.8,'class','D'],['3학년 2반',1.8,'class','D'],['3학년 1반',1.5,'class','R']]},
+south3:{name:'남관 3층',b:'south',n:3,st:3,rooms:[['WE클래스',1.5,'we','L'],['영어실',1.3,'class'],['학생 화장실',1,'wc'],['진로실',1.3,'group'],['음악실',1.5,'music','R']]},
 cafe:{name:'급식실',b:'cafe',n:1,rooms:[['급식실',3,'cafe']]},
 hall:{name:'팔공관',b:'hall',n:1,rooms:[['팔공관',3,'hall']]}};
 // 미션 문제

@@ -111,7 +111,7 @@ function buildWorld(scene){
  for(let i=z0;i<b.p.length;i+=3){b.p[i]-=26;b.p[i+2]+=7}}
  // 선생님이 표시해 준 문: 남관 정문, 본관 교무실 문, 본관 계단 문, 팔공관 문. k: 문이 보는 방향(z)
  const door=(x,z,w,h,k,fr='#59656e',gl='#2f6d70')=>{const B=(c,x0,y0,d0,x1,y1,d1)=>b.box(c,x0,y0,Math.min(z+k*d0,z+k*d1),x1,y1,Math.max(z+k*d0,z+k*d1));B(fr,x-w/2-.2,0,0,x+w/2+.2,h+.25,.3);B(gl,x-w/2,.05,.3,x+w/2,h,.36);B('#fff',x-.05,.05,.36,x+.05,h,.42);for(const q of[-1,1])B('#ffd23e',x+q*.22-.04,1,.36,x+q*.22+.04,1.6,.46);B('#c3ccd2',x-w/2-.4,0,.3,x+w/2+.4,.06,1.6)};
- door(31.5,38,4.8,3.2,-1);door(29.25,0,1.9,2.7,1,'#8a6340','#a97b4d');door(34.5,0,1.8,2.7,1);door(7.6,63,4.4,3.3,-1,'#4b5963','#234c50');
+ door(24.5,38,4.8,3.2,-1);door(29.25,0,1.9,2.7,1,'#8a6340','#a97b4d');door(34.5,0,1.8,2.7,1);door(7.6,63,4.4,3.3,-1,'#4b5963','#234c50');
  const bmat=mat.clone();const build=new T3.Mesh(b.geo(),bmat);build.castShadow=build.receiveShadow=true;scene.add(build);
 
  const o=new Kit(); // 소품과 나무

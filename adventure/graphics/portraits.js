@@ -4,7 +4,7 @@
   const cast=[
     ["principal","교장 선생님","west1","교장실",[21.4,-3.8],"#293855","g","입학을 축하해요. 오늘 처음 만나는 친구에게 먼저 인사를 건네 볼래요?"],
     ["vice-principal","교감 선생님","main1","교무실",[21,-1.55],"#26746d","l","길을 잃었다면 교실 문 위의 이름표부터 살펴보세요."],
-    ["english-teacher","영어 선생님","south3","영어실",[17.2,-1.12],"#cc963e","","Welcome to Gongsan! 오늘은 영어로 자기소개를 해 볼까요?"],
+    ["english-teacher","영어 선생님","south3","영어실",[17.2,-1.12],"#cc963e","g","Welcome to Gongsan! 오늘은 영어로 자기소개를 해 볼까요?"],
     ["nutritionist","영양사 선생님","cafe","급식실",[8.6,-8.1],"#edf3dd","l","오늘 식단이 궁금한가요? 알레르기가 있는 음식은 먹기 전에 꼭 알려 주세요."],
     ["science-aide","과학실무원","south1","과학준비실",[38.4,-1.7],"#f3f1fa","l","실험 기구를 준비하고 있어요. 필요한 물건이 있으면 먼저 물어보세요."],
     ["it-aide","정보실무원","south3","진로실·정보실",[34,-1.25],"#36496f","gl","컴퓨터에 문제가 생기면 자리 번호를 확인해서 알려 주세요."],
@@ -29,7 +29,7 @@
       const old=folk.find(q=>q.floor===floor && q.room===room &&
         (q.who===who || (face.startsWith('student-') && q.look?.kid && !q.face)));
       if(old){old.face=face;continue}
-      const look={hair:['principal','art-teacher'].includes(face)?'#53505a':'#33252a',top,bottom:'#303846',
+      const look={hair:face==='principal'?'#53505a':face==='art-teacher'?'#121217':'#33252a',top,bottom:'#303846',
         kid:flags.includes('k'),long:flags.includes('l'),glass:flags.includes('g')};
       folk.push({face,who,floor,room,pos,look,say:[line]});
     }

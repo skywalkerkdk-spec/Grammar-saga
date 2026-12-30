@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 // 새 버전 확인: 기기에 저장된 예전 화면이면 최신 버전으로 한 번 다시 연다. 올릴 때 VER와 version.txt를 함께 올린다.
-const VER=29;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
+const VER=30;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -85,5 +85,5 @@ textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 <script src="graphics/interior.js?v=3"></script>
 <script src="graphics-guard.js?v=1"></script>
 <script src="graphics/title-starlight.js?v=1"></script>
-<script src="game.js?v=29"></script>
+<script src="game.js?v=30"></script>
 </body></html>

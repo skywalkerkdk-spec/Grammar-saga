@@ -171,12 +171,13 @@ footer button{border:0;background:none;color:var(--mute);text-decoration:underli
 .sheetbg.full{align-items:stretch}
 .sheet.full{width:100%;height:100vh;max-height:100vh;border-radius:0;border-top-width:6px;animation:none;padding:14px clamp(16px,3vw,48px) 20px}
 .sheet.full #sv{min-height:calc(100vh - 60px);display:flex;flex-direction:column}
-.sheet.full #sv>h2{font-size:clamp(22px,2.4vw,36px);margin:6px 0 12px}
-.sheet.full .passage{font-size:var(--bq,28px);line-height:1.8;max-height:58vh;overflow:auto;flex:0 1 auto}
+.sheet.full #sv>h2{font-size:clamp(20px,var(--bq,28px),90px);line-height:1.3;margin:4px 0 .35em;word-break:keep-all}
+.sheet.full .passage{font-size:var(--bq,28px);line-height:1.5;padding:.45em .7em;margin-bottom:.4em;flex:none}.sheet.full.over .passage{max-height:58vh;overflow:auto}
 .sheet.full .ops{margin-top:auto;display:grid;gap:6px 18px}.sheet.full .ops.two{grid-template-columns:1fr 1fr}.sheet.full .ops.three{grid-template-columns:1fr 1fr 1fr}
-.sheet.full .opt{font-size:calc(var(--bq,28px)*.82);min-height:56px;margin:0}.sheet.full .opt .bub{width:38px;height:38px;font-size:18px}
+.sheet.full .opt{font-size:calc(var(--bq,28px)*.9);line-height:1.3;min-height:52px;margin:0;padding:.18em .5em;word-break:keep-all;overflow-wrap:anywhere}.sheet.full .opt .bub{width:1.4em;height:1.4em;font-size:.85em}.sheet.full .mhint{font-size:clamp(16px,calc(var(--bq,28px)*.6),32px)}
 .sheet.full .sain,.sheet.full #sa,.sheet.full textarea.sain{font-size:calc(var(--bq,28px)*.8)}
 .sheet.full .sabs,.sheet.full .mhint{margin-top:auto}
+.sheet.full .res{font-size:clamp(17px,calc(var(--bq,28px)*.75),48px);line-height:1.4}.sheet.full .res strong{font-size:1.25em}.sheet.full .res p{font-size:1em;margin:.2em 0}.sheet.full #go,.sheet.full #next,.sheet.full #retry,.sheet.full #bgo{font-size:clamp(17px,calc(var(--bq,28px)*.55),30px)}
 .bigq{position:fixed;inset:0;z-index:40;background:var(--paper);display:flex;flex-direction:column;padding:16px clamp(16px,3vw,48px);gap:12px}
 .bigq .bqh{display:flex;align-items:flex-start;gap:12px}.bigq .bqh h2{flex:1;margin:0;font-size:clamp(22px,2.6vw,38px);line-height:1.35}
 .bigq .bqt{display:flex;gap:6px;flex:none}.bigq .bqt button{min-width:48px;min-height:44px;font-weight:800}
@@ -712,22 +713,28 @@ function openQ(id){
    `<div id="res"></div><div class="row" id="act"><button class="btn" id="go" style="flex:1">제출</button></div><p class="by">${S.teacher?'출제 '+mk({g:q.g,c:q.cls,no:q.no,name:q.name}):''}${q.own?(S.teacher?' · ':'')+'내가 낸 문제라 기록에는 남지 않아요':''}</p>`;S.solved=false;
   $('#sheet').hidden=false;document.body.classList.add('lock');$('#sheet>.sheet').scrollTop=0;fitOps();
 }
-function bigQ(q){
-  const p=rich(q.passage),o=q.type==='mc'?q.opts:[];const mx=Math.max(0,...o.map(x=>String(x).length));
-  const cols=!o.length?'':mx<=12?' three':mx<=34?' two':'';
-  let fs=+(localStorage.getItem('wq_bq')||0)||30;
-  const d=document.createElement('div');d.className='bigq'+(p?'':' nop');d.id='bigq';d.style.setProperty('--bq',fs+'px');
-  d.innerHTML=`<div class="bqh"><h2>${esc(q.stem)}</h2><div class="bqt"><button class="mini" data-bq="-1" aria-label="글자 작게">A−</button><button class="mini" data-bq="1" aria-label="글자 크게">A+</button><button class="x" id="bqx" aria-label="닫기" style="float:none">×</button></div></div>${p?`<div class="bqp">${p}</div>`:''}`+
-   (o.length?`<div class="bqo${cols}">${o.map((x,i)=>`<div><b>${MK[i]}</b><span>${esc(x)}</span></div>`).join('')}</div>`:q.type==='sa'?`<p class="hint" style="font-size:20px;margin:0">✍️ 단답형 · 빈칸 ${nB(q)}개</p>`:'');
-  document.body.appendChild(d);
-  try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}
-  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.id==='bqx'){closeBig();return}
-    if(b.dataset.bq){fs=Math.max(16,Math.min(60,fs+(+b.dataset.bq)*4));d.style.setProperty('--bq',fs+'px');try{localStorage.setItem('wq_bq',fs)}catch(_){}}});
-}
-function fitOps(){const o=$('#sv .ops');if(o){const m=Math.max(0,...[...o.querySelectorAll('.opt')].map(b=>b.textContent.trim().length-1));o.classList.remove('two','three');if(m<=12)o.classList.add('three');else if(m<=34)o.classList.add('two')}
-  const sh=$('#sheet>.sheet'),on=!!S.full;sh.classList.toggle('full',on);$('#sheet').classList.toggle('full',on);sh.style.setProperty('--bq',(S.bq||28)+'px');const b=$('#bigbtn');if(b){b.textContent=on?'↙ 원래 크기':'⛶ 화면 가득';b.hidden=!!S.boardId||!!S.rvId&&!S.cur&&!B}}
-try{S.full=localStorage.getItem('wq_full')==='1';S.bq=+(localStorage.getItem('wq_bq')||0)||28}catch(_){}
+/* 줄이 중간에 끊긴 지문(복사해 붙인 글)을 이어서 화면 너비만큼 펼치기 */
+function unwrapP(h){
+  const L=h.split(/<br>|\n/),T=L.map(x=>plain(x).trim()),mx=Math.max(...T.map(x=>x.length));if(L.length<2||mx<30)return h;
+  const end=t=>/[.?!…:;]["'”’)\]]*$/.test(t),head=t=>/^([-•*※▪■□◆]|[①-⑳ⓐ-ⓩ㉠-㉻]|\(?[0-9A-Za-z가-힣]{1,2}[).]\s|[A-Z가-힣][\w가-힣. ]{0,18}\s?:)/.test(t);
+  const cut=T.filter((t,i)=>i<T.length-1&&t&&T[i+1]),wrapped=cut.length>0&&cut.filter(t=>!end(t)).length/cut.length>=.5;if(!wrapped)return h;
+  let o=L[0];for(let i=1;i<L.length;i++){const a=T[i-1],b=T[i];o+=(a&&b&&a.length>=mx*.55&&!head(b)?' ':'<br>')+L[i]}return o}
+/* 화면 가득: 문제 전체가 한 화면에 들어가는 가장 큰 글자를 찾기 */
+function fitOps(){
+  const sh=$('#sheet>.sheet'),sv=$('#sv'),on=!!S.full,o=$('#sv .ops'),ps=$('#sv>.passage'),b=$('#bigbtn');
+  sh.classList.toggle('full',on);sh.classList.remove('over');$('#sheet').classList.toggle('full',on);
+  if(b){b.textContent=on?'↙ 원래 크기':'⛶ 화면 가득';b.hidden=!!S.boardId||!!S.rvId&&!S.cur&&!B}
+  if(ps){if(ps._h==null){ps._h=ps.innerHTML;ps._w=unwrapP(ps._h)}const h=on?ps._w:ps._h;if(ps._s!==h){ps.innerHTML=h;ps._s=h}}
+  const set=(px,c)=>{sh.style.setProperty('--bq',px+'px');if(o){o.classList.remove('two','three');if(c)o.classList.add(c)}};
+  const m=o?Math.max(0,...[...o.querySelectorAll('.opt')].map(x=>x.textContent.trim().length-1)):0,base=on&&innerWidth<700?'':m<=12?'three':m<=34?'two':'';
+  if(!on||!$('#sv>h2')){set(Math.round(28*S.bz),base);return}
+  const lo=Math.round(Math.max(18,Math.min(28,innerWidth*.03),innerWidth*.018)),y=sh.scrollTop,ok=()=>sh.scrollHeight<=sh.clientHeight+1&&![...sv.querySelectorAll('h2,.passage,.opt')].some(x=>x.scrollWidth>x.clientWidth+1);
+  let best=0,cls=base;
+  for(const c of o?(innerWidth<700?['']:['','two','three']):['']){let a=lo,z=96;set(a,c);if(!ok())continue;while(z-a>1){const k=(a+z)>>1;set(k,c);ok()?a=k:z=k}if(a>best){best=a;cls=c}}
+  set(Math.round((best||lo)*S.bz),cls);if(!best&&innerWidth>=700)sh.classList.add('over');sh.scrollTop=y}
+let fT;const reFit=()=>{clearTimeout(fT);fT=setTimeout(()=>{if(S.full&&!$('#sheet').hidden&&!S.solved&&$('#sv>h2')&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))fitOps()},120)};
+addEventListener('resize',reFit);document.addEventListener('fullscreenchange',reFit);if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',reFit);
+try{S.full=localStorage.getItem('wq_full')==='1';S.bz=+(localStorage.getItem('wq_bz')||0)||1}catch(_){S.bz=1}
 function closeBig(){const d=$('#bigq');if(d)d.remove();try{document.fullscreenElement&&document.exitFullscreen()}catch(_){}}
 function closeQ(){$('#sheet>.sheet').classList.remove('wide','full');$('#sheet').classList.remove('full');try{document.fullscreenElement&&document.exitFullscreen()}catch(_){};$('#sheet').hidden=true;document.body.classList.remove('lock');S.cur=null;clearInterval(S.poll);S.boardId=null;B=null;render();if(S.tab==='battle')loadB()}
 function nextQ(){
@@ -939,7 +946,7 @@ document.addEventListener('click',async e=>{
     S.user=u;try{localStorage.setItem('qb_user2',JSON.stringify(u))}catch(_){}S.qs=[];resetForm();render();load();restoreDraft();loadPs();return}
   if(t.id==='rand'){nextQ();return}
   if(t.id==='bigbtn'){S.full=!S.full;try{localStorage.setItem('wq_full',S.full?'1':'0')}catch(_){}fitOps();if(S.full){try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}}else{try{document.fullscreenElement&&document.exitFullscreen()}catch(_){}}return}
-  if(t.dataset.bq&&t.closest('.fbar')){S.bq=Math.max(16,Math.min(60,(S.bq||28)+(+t.dataset.bq)*4));try{localStorage.setItem('wq_bq',S.bq)}catch(_){}fitOps();return}
+  if(t.dataset.bq&&t.closest('.fbar')){S.bz=Math.max(.5,Math.min(2.5,Math.round((S.bz+(+t.dataset.bq)*.1)*10)/10));try{localStorage.setItem('wq_bz',S.bz)}catch(_){}fitOps();return}
   if(t.id==='close'){if(inB()&&!confirm('배틀을 잠시 나갈까요?\n목록에서 [이어서 풀기]로 돌아올 수 있어요.'))return;closeQ();return}
   if(t.id==='go'){submit();return}
   if(t.id==='next'){if(S.solved&&S.cur&&!S.cur.own&&!S.cur.myr&&!S.cur.myrep){const r=$('#rate');toast('별점 주기와 오류 신고 중 하나를 골라 주세요.',true);if(r){r.classList.remove('need');void r.offsetWidth;r.classList.add('need');r.scrollIntoView({block:'center',behavior:'smooth'})}return}nextQ();return}

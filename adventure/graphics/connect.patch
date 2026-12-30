@@ -1,0 +1,34 @@
+--- a/adventure/index.html
++++ b/adventure/index.html
+@@ -75,3 +75,8 @@
+ <div class="ov" id="cert" hidden><div class="card" id="cb"></div></div>
+-<script src="content.js?v=14"></script><script src="../defense/three.min.js"></script><script src="school.js?v=14"></script><script src="game.js?v=14"></script>
++<script src="content.js?v=14"></script><script src="../defense/three.min.js"></script><script src="school.js?v=14"></script>
++<script src="graphics/student.js?v=2"></script>
++<script src="graphics/garden.js?v=1"></script>
++<script src="graphics/exterior.js?v=2"></script>
++<script src="graphics/interior.js?v=2"></script>
++<script src="game.js?v=14-graphics2"></script>
+ </body></html>
+--- a/adventure/game.js
++++ b/adventure/game.js
+@@ -41,2 +41,4 @@
+ const ROOF=[...WALL.map(w=>[...w,0]),[-3.8,.3,3.8,3.8,3.8,2.9],[11.4,12.3,13.8,26.2,4.2,2.7],[11.1,27.8,13.5,40.2,4.2,2.7],[26.6,12.8,29,25.7,4.2,2.7],[51,12.2,60,26.4,5,2.9]];
++window.AdventureGraphics?.garden?.({out,WALL,ROADS,ren});
++window.AdventureGraphics?.exterior?.({out,ren});
+ const DOORS=[{id:'m0',f:'main1',n:'본관 동편 입구',x:1.4,z:1,lx:3.4,o:[1.6,9.5],t:'오른쪽 계단\n본관 동편으로'},{id:'w0',f:'west1',n:'본관 서편 입구',x:-1.4,z:1,lx:-3.4,o:[-1.6,9.5],t:'왼쪽 입구\n본관 서편으로'},{id:'m1',f:'main1',n:'교무실 문',x:29.25,z:.5,o:[29.6,9.5]},{id:'m2',f:'main1',n:'본관 계단 문',x:34.5,z:.5,o:[35,9.5]},{id:'c0',f:'cafe',n:'급식실',x:14.4,z:18,o:[8,18]},{id:'s0',f:'south1',n:'남관 정문',x:24.5,z:37.5,o:[24.5,29.5]},{id:'h0',f:'hall',n:'팔공관 문',x:7.6,z:62.5,o:[7.6,53.5]}];
+@@ -56,3 +58,4 @@
+ const SHADOW={hair:'#07080b',top:'#07080b',bottom:'#07080b',skin:'#07080b',black:1};
+-let me=person(lookMe()),ghost=null;
++function createPlayer(){return window.AdventureGraphics?.player?.(S.hair) ?? person(lookMe())}
++let me=createPlayer(),ghost=null;
+ const beacon=()=>{const k=new Kit();k.add('cone','#ffd23e',0,0,0,.24,.5,.24,Math.PI);return k.mesh(new T3.MeshBasicMaterial({vertexColors:true}))};
+@@ -123,2 +126,3 @@
+  const h=new T3.HemisphereLight('#dfe8f6','#77716a',S.done?1:.78),d=new T3.DirectionalLight('#ffe9c8',S.done?.45:.28);d.position.set(-6,14,10);scene.add(h,d);
++ window.AdventureGraphics?.interior?.({scene,F,cen,DP});
+  return SC[id]={scene,walls:W,npc,spots,cen,tot,tl,name:F.name,F,light:[h,d]}}
+@@ -248,3 +252,3 @@
+ let pre={hair:0,short:0};pickRow('oH','내 모습',HAIRS.map(h=>h.t),()=>pre.hair,i=>pre.hair=i);pickRow('oL','탐험 길이',['전체 · 쪽지 8장','짧게 · 쪽지 4장'],()=>pre.short,i=>pre.short=i);
+-function begin(){audio();SC[here].scene.remove(me);me=person(lookMe());$('title').hidden=true;$('play').hidden=false;out.add(me,arrow);slip.visible=slipB.visible=!S.gate;mood();if(S.done){for(const id in SC)SC[id].light?.forEach((l,i)=>l.intensity=[.9,.4][i]);const W=SC.main2.walls,i=W.indexOf(SC.main2.cen.lock);if(i>=0)W.splice(i,1);warmSong()}V.a=Math.PI;camSnap=true;busy=false;hud();if(ADMIN)$('adm').hidden=false}
++function begin(){audio();SC[here].scene.remove(me);me=createPlayer();$('title').hidden=true;$('play').hidden=false;out.add(me,arrow);slip.visible=slipB.visible=!S.gate;mood();if(S.done){for(const id in SC)SC[id].light?.forEach((l,i)=>l.intensity=[.9,.4][i]);const W=SC.main2.walls,i=W.indexOf(SC.main2.cen.lock);if(i>=0)W.splice(i,1);warmSong()}V.a=Math.PI;camSnap=true;busy=false;hud();if(ADMIN)$('adm').hidden=false}
+ $('bNew').onclick=()=>{const n=$('nm').value.trim();if(!n){say1('이름을 먼저 적어 주세요.');$('nm').focus();return}S={name:n,hair:pre.hair,short:!!pre.short,got:[],gate:false,done:false,line:'',first:{},tn:'',ts:''};document.activeElement?.blur();save();begin();say1('왼쪽을 끌면 걷고, 오른쪽을 끌면 둘러봅니다. (컴퓨터: 방향키, E)',5000)};

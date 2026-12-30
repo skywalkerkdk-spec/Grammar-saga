@@ -11,6 +11,9 @@ let ac,mst,drone,song;
 function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||webkitAudioContext)()}catch{return}mst=ac.createGain();mst.gain.value=snd?1:0;mst.connect(ac.destination);
  drone=ac.createGain();drone.gain.value=S.done||!S.gate?0:.05;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=260;f.connect(drone).connect(mst);for(const h of[55,55.6,82.1,110.7]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=h;o.connect(f);o.start()}const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=.09;lg.gain.value=130;l.connect(lg).connect(f.frequency);l.start()}
 const beep=(f,d=.2,ty='sine',v=.1,to,at=0)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(mst);o.start(t);o.stop(t+d)};
+// 버튼을 누르거나 답을 고를 때 나는 따깍 소리
+let clickBuf;const tick=()=>{if(!ac||!snd)return;if(!clickBuf){const r=ac.sampleRate,n=r*.09|0;clickBuf=ac.createBuffer(1,n,r);const d=clickBuf.getChannelData(0);for(const[t0,f,v]of[[0,2600,.9],[.052,1700,.7]])for(let i=0;i<r*.02;i++){const j=i+(t0*r|0);if(j<n)d[j]+=v*Math.exp(-i/r*420)*(Math.sin(6.283*f*i/r)*.6+(Math.random()*2-1)*.5)}}const s=ac.createBufferSource(),g=ac.createGain();s.buffer=clickBuf;g.gain.value=.32;s.connect(g).connect(mst);s.start()};
+document.addEventListener('click',e=>{if(e.target.closest?.('button,a,#dlg')){audio();tick()}},true);
 const good=()=>[523,659,784].forEach((f,i)=>beep(f,.35,'triangle',.12,0,i*.1)),bad=()=>beep(170,.3,'square',.05,110),scare=()=>{beep(620,1.4,'sawtooth',.035,90);beep(657,1.4,'sawtooth',.035,95);beep(48,1.2,'sine',.3)};
 // 교가를 변주한 두 곡. music 폴더에 파일을 넣으면 자동으로 쓰고, 없으면 기존 소리를 쓴다.
 const BGM={thriller:'music/thriller.mp3',bright:'music/bright.mp3'},TR={};let force=null;
@@ -39,14 +42,15 @@ const glow=()=>S.done?1:!S.gate?.8:S.got.length/list().length*.85;
 // 서서히 바뀌게 한다
 function mood(slow){const to=glow();if(S.done&&!bloomed){bloomed=true;world.bloom();petals.visible=true;ren.shadowMap.needsUpdate=true}if(!slow)return shade(to);const from=bright,t0=performance.now();const go2=n=>{const k=Math.min(1,(n-t0)/2500);shade(num(from,to,k));if(k<1&&!S.done)requestAnimationFrame(go2)};requestAnimationFrame(go2)}
 // 건물 벽: [x0,z0,x1,z1,높이]
-const WALL=[[-38.3,-10.3,-3,.3,7.7],[-3,-10.3,3,.7,9.6],[3,-10.3,36.2,.3,8],[14.6,13.2,26,25.8,3.6],[13.4,37.7,42.3,52.3,11.4],[-12.9,62.8,14.2,83.2,9.4],[59.1,12.8,60,25.8,3],[54,12.8,60,13.3,3],[54,25.2,60,25.8,3],[55.9,13.4,58.2,25,2],[-66,-16.2,-63.4,-15.5,2],[-57.6,-16.2,58,-15.5,2],[-57,-2.8,-54.8,1.8,1.5],[-53.8,-2.8,-51.6,1.8,1.5],[-50.6,-2.8,-48.4,1.8,1.5]];
+const WALL=[[-38.3,-10.3,-3,.3,7.7],[-3,-10.3,3,.7,9.6],[3,-10.3,36.2,.3,8],[14.6,13.2,26,25.8,3.6],[13.4,37.7,42.3,52.3,11.4],[-12.9,62.8,14.2,83.2,9.4],[59.1,12.8,60,25.8,3],[54,12.8,60,13.3,3],[54,25.2,60,25.8,3],[55.9,13.4,58.2,25,2],[-66,-16.2,-63.4,-15.5,2],[-57.6,-16.2,58,-15.5,2],[-57,-2.8,-54.8,1.8,1.5],[-53.8,-2.8,-51.6,1.8,1.5],[-50.6,-2.8,-48.4,1.8,1.5],
+[12.25,10.3,12.55,16.65,.9],[12.25,19.35,12.55,28,.9],[8.6,10.25,12.5,10.55,.7],[11,16.45,12.4,16.65,.9],[11,19.35,12.4,19.55,.9]];
 // 카메라만 막는 지붕: [.., 윗면, 아랫면]
-const ROOF=[...WALL.map(w=>[...w,0]),[-3.8,.3,3.8,3.8,3.8,2.9],[11.4,12.3,13.8,26.2,4.2,2.7],[11.1,27.8,13.5,40.2,4.2,2.7],[26.6,12.8,29,25.7,4.2,2.7],[51,12.2,60,26.4,5,2.9]];
+const ROOF=[...WALL.map(w=>[...w,0]),[-3.8,.3,3.8,3.8,3.8,2.9],[11.4,12.3,13.8,26.2,5,3.5],[11.1,27.8,13.5,40.2,4.2,2.7],[26.6,12.8,29,25.7,4.8,3.3],[51,12.2,60,26.4,5,2.9]];
 const wall0=WALL.length;
-window.AdventureGraphics?.garden?.({out,WALL,ROADS,ren});
+raise(window.AdventureGraphics?.garden?.({out,WALL,ROADS,ren}));
 // 그래픽 모듈이 심은 나무의 잎을 카메라가 피하게 한다(줄기 반지름으로 나무 크기를 셈)
 for(const w of WALL.slice(wall0)){const x=(w[0]+w[2])/2,z=(w[1]+w[3])/2,k=(w[2]-w[0])/.26,r=1.5*k;ROOF.push([x-r,z-r,x+r,z+r,3.7*k,1.35*k])}
-window.AdventureGraphics?.exterior?.({out,ren});
+{const m=window.AdventureGraphics?.exterior?.({out,ren}),P=m?.geometry?.attributes.position;if(P){for(let i=0;i<P.count;i++)if(P.getX(i)>2.8&&P.getZ(i)<.4)P.setY(i,P.getY(i)+UP);P.needsUpdate=true}}
 const DOORS=[{id:'m0',f:'main1',n:'본관 동편 입구',x:1.4,z:1,lx:3.4,o:[1.6,9.5],t:'오른쪽 계단\n본관 동편으로'},{id:'w0',f:'west1',n:'본관 서편 입구',x:-1.4,z:1,lx:-3.4,o:[-1.6,9.5],t:'왼쪽 입구\n본관 서편으로'},{id:'m1',f:'main1',n:'교무실 문',x:29.25,z:.5,o:[29.6,9.5]},{id:'m2',f:'main1',n:'본관 계단 문',x:34.5,z:.5,o:[35,9.5]},{id:'c0',f:'cafe',n:'급식실 입구',x:14.4,z:18,o:[8,18]},{id:'c1',f:'cafe',n:'급식실 출구',x:26.2,z:16.2,o:[32,16.2],out:1},{id:'s0',f:'south1',n:'남관 정문',x:24.5,z:37.5,o:[24.5,29.5]},{id:'h0',f:'hall',n:'팔공관 문',x:7.6,z:62.5,o:[7.6,53.5]}];
 // ---- 사람 ----
 const HAIRS=[{t:'짧은 머리'},{t:'단발머리',long:1},{t:'묶은 머리',tail:1}];
@@ -174,7 +178,7 @@ const leave=id=>{const d=DOORS.find(q=>q.id===id);beep(180,.25,'triangle',.12,90
 const climb=(id,key='A')=>{const e=indoor(id).spots.find(q=>q.stair===key);[0,1,2].forEach(i=>beep(140+i*20,.1,'triangle',.14,0,i*.16));return go(id,e.x+(e.az?.8:0),e.z+(e.az??1.2),0)};
 // 검은 그림자: 멀리 서 있다가 다가가면 사라진다
 const seen=new Set();
-function haunt(){const n=S.got.length;if(S.done||!S.gate||seen.has(n)||!(n===0||n%2))return;const d=here==='out'?[24,20,28,16]:[11,8],W=SC[here].walls;for(const r of d)for(const o of here==='out'?[0,.5,-.5,.9,-.9]:[Math.PI/2,-Math.PI/2]){const x=P.x+Math.sin((here==='out'?P.a:0)+o)*r,z=here==='out'?P.z+Math.cos(P.a+o)*r:1.6;if(!inside(x,z)||hit(x,z,W))continue;const g=person(SHADOW);g.position.set(x,0,z);SC[here].scene.add(g);ghost={g,x,z,t:0,scene:SC[here].scene};seen.add(n);return}}
+function haunt(){const n=S.got.length;if(S.done||!S.gate||seen.has(n)||!(n===0||n%2))return;const d=here==='out'?[24,20,28,16]:[11,8],W=SC[here].walls;for(const r of d)for(const o of here==='out'?[0,.5,-.5,.9,-.9]:[Math.PI/2,-Math.PI/2]){const x=P.x+Math.sin((here==='out'?P.a:0)+o)*r,z=here==='out'?P.z+Math.cos(P.a+o)*r:1.6;if(!inside(x,z)||hit(x,z,W))continue;const g=person(SHADOW);g.position.set(x,here==='out'?groundH(x,z):0,z);SC[here].scene.add(g);ghost={g,x,z,t:0,scene:SC[here].scene};seen.add(n);return}}
 function ghostTick(dt){if(!ghost)return;const G=ghost,D=Math.hypot(G.x-P.x,G.z-P.z);G.g.rotation.y=Math.atan2(P.x-G.x,P.z-G.z);if(!G.go&&(D<(here==='out'?11:5)||(G.t+=dt)>14)){G.go=1;scare()}if(G.go){G.g.scale.y*=1-dt*2;G.g.position.y+=dt*1.5;G.g.scale.x=G.g.scale.z*=1-dt*4;if(G.g.scale.x<.05){G.scene.remove(G.g);ghost=null}}}
 // ---- 목표와 안내 ----
 const target=()=>{if(!S.gate)return{name:'교문 앞의 종이',floor:'out',xy:[-60.5,-19]};if(S.done)return null;if(all())return{name:'역사자료실',at:'본관 2층',floor:'main2',xy:[SC.main2.cen['역사자료실'][0],1]};const L=list().filter(p=>!S.got.includes(p.id)),q=L.find(p=>p.id===want)||L[0];const n=SC[q.floor].npc.find(n=>n.q===q);return{name:q.name,at:q.at,floor:q.floor,xy:[n.x,n.z]}};
@@ -270,15 +274,15 @@ let camSnap=true,last=performance.now(),mt=0;const cp=new T3.Vector3(),ct=new T3
 function size(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(Math.min(devicePixelRatio,1.75));ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:48;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;let jx=J.x+(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),jy=J.y+(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0),l=Math.hypot(jx,jy);
  if(busy||l<.12)l=0;if(l){const m=Math.min(1,l),sp=(here==='out'?9.5:5.2)*m,c=Math.cos(V.a),s=Math.sin(V.a),dx=(jx*c+jy*s)/l,dz=(-jx*s+jy*c)/l;stepTo(dx*sp*dt,dz*sp*dt);const w=Math.atan2(dx,dz),d=Math.atan2(Math.sin(w-P.a),Math.cos(w-P.a));P.a+=d*Math.min(1,dt*12);P.t+=dt*(here==='out'?13:10);P.v+=(m-P.v)*Math.min(1,dt*10);if(here==='out'&&!vd&&(V.hold-=dt)<0){const q=Math.atan2(Math.sin(P.a+Math.PI-V.a),Math.cos(P.a+Math.PI-V.a));if(Math.abs(q)<2.5)V.a+=q*dt*1.1}}else P.v+=(0-P.v)*Math.min(1,dt*10);
- const lift=here==='out'&&Math.abs(P.x)<3.8?Math.max(0,Math.min(1,(3.4-P.z)/1.8))*.45:0;me.position.set(P.x,lift+(here==='out'?.12:0),P.z);me.rotation.y=P.a;me.userData.walk(P.t,P.v*.8);
+ const lift=here==='out'&&Math.abs(P.x)<3.8?Math.max(0,Math.min(1,(3.4-P.z)/1.8))*.45:0,gy=here==='out'?groundH(P.x,P.z):0;frame.h=(frame.h??gy)+(gy-(frame.h??gy))*(camSnap?1:Math.min(1,dt*14));me.position.set(P.x,lift+frame.h+(here==='out'?.12:0),P.z);me.rotation.y=P.a;me.userData.walk(P.t,P.v*.8);
  const S0=SC[here];for(const n of S0.npc){n.b.position.y=2.55+Math.sin(now/300)*.1;n.b.rotation.y=now/500;n.g.userData.head.rotation.z=Math.sin(now/900+n.x)*.05}slipB.position.y=1.5+Math.sin(now/300)*.12;ghostTick(dt);
  if(turning){const d=Math.atan2(Math.sin(-turning.rotation.y),Math.cos(-turning.rotation.y));turning.rotation.y+=d*Math.min(1,dt*3)}
  if(petals.visible){for(let i=0;i<pa.length;i+=3){pa[i+1]-=dt*1.1;pa[i]+=Math.sin(now/900+i)*dt*.7;if(pa[i+1]<0)pa[i+1]=16}pg.attributes.position.needsUpdate=true;petals.position.set(P.x,0,P.z)}
- const t=target();arrow.visible=!!t&&!busy;if(t){const[x,z]=way(t);if(Math.hypot(x-P.x,z-P.z)<2.3)arrow.visible=false;const a=Math.atan2(x-P.x,z-P.z);arrow.position.set(P.x+Math.sin(a)*1.1,.22+lift,P.z+Math.cos(a)*1.1);arrow.rotation.y=a}
+ const t=target();arrow.visible=!!t&&!busy;if(t){const[x,z]=way(t);if(Math.hypot(x-P.x,z-P.z)<2.3)arrow.visible=false;const a=Math.atan2(x-P.x,z-P.z);arrow.position.set(P.x+Math.sin(a)*1.1,.22+lift+frame.h,P.z+Math.cos(a)*1.1);arrow.rotation.y=a}
  // 카메라
  if(!$('title').hidden){const a=now/9000;cam.position.set(-60.5+Math.sin(a)*2,3.2,-31);cam.lookAt(-50,4,10)}
  else if(V.cut){const c=V.cut;cam.position.set(c.x,c.y,c.z);cam.lookAt(c.tx,c.ty,c.tz)}
- else{let D=here==='out'?7.2:innerWidth<innerHeight?12:10.5;const hy=here==='out'?1.7:1,cs=Math.cos(V.p),dx=Math.sin(V.a)*cs,dz=Math.cos(V.a)*cs,dy=Math.sin(V.p);if(here==='out')for(let r=.6;r<=D;r+=.3){const x=P.x+dx*r,z=P.z+dz*r,y=hy+dy*r,w=ROOF.find(w=>x>w[0]-.25&&x<w[2]+.25&&z>w[1]-.25&&z<w[3]+.25&&y<w[4]+.3&&y>w[5]-.25);if(w){D=Math.max(1.6,r-.3);break}}
+ else{let D=here==='out'?7.2:innerWidth<innerHeight?12:10.5;const hy=here==='out'?1.7+frame.h:1,cs=Math.cos(V.p),dx=Math.sin(V.a)*cs,dz=Math.cos(V.a)*cs,dy=Math.sin(V.p);if(here==='out')for(let r=.6;r<=D;r+=.3){const x=P.x+dx*r,z=P.z+dz*r,y=hy+dy*r,w=ROOF.find(w=>x>w[0]-.25&&x<w[2]+.25&&z>w[1]-.25&&z<w[3]+.25&&y<w[4]+.3&&y>w[5]-.25);if(w){D=Math.max(1.6,r-.3);break}}
   const tx=here==='out'?P.x:Math.max(4,Math.min(SC[here].tot-4,P.x)),tz=here==='out'?P.z:SC[here].z0?Math.min(1.8,P.z-.7):P.z>3.5?P.z-1.65:P.z*.7-.6;cp.set(tx+dx*D,hy+dy*D,tz+dz*D);ct.set(tx,hy,tz);const k=camSnap?1:1-Math.exp(-dt*11);cam.position.lerp(cp,k);if(camSnap)frame.t=ct.clone();frame.t.lerp(ct,k);cam.lookAt(frame.t);camSnap=false}
  if((mt+=dt)>.1){mt=0;if(!$('play').hidden){findNear();if(here==='out')minimap()}}
  cam.updateMatrixWorld();labels();ren.render(S0.scene,cam);requestAnimationFrame(frame)}

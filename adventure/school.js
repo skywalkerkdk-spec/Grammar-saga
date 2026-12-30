@@ -56,6 +56,23 @@ const shrub=(K,x,z,r)=>{K.add('ico1','#566a4c',x,r*.5,z,r,r*.75,r);K.add('ico1',
 function carM(K,x,z,col,ry){const c=Math.cos(ry),s=Math.sin(ry),A=(g,co,dx,y,dz,a,b,d)=>K.add(g,co,x+dx*c+dz*s,y,z-dx*s+dz*c,a,b,d,0,ry);A('box',col,0,.75,0,1.8,.7,4.2);A('box','#3c5264',0,1.35,.1,1.55,.6,2.3);A('box','#f8fbfd',0,1.7,.1,1.5,.12,2.1);for(const i of[-.9,.9])for(const k of[-1.3,1.3])A('ico1','#1c242b',i,.4,k,.18,.42,.42)}
 function sign(w,h,draw,px=64){const c=document.createElement('canvas');c.width=w*px;c.height=h*px;const g=c.getContext('2d');draw(g,c.width,c.height);const t=new T3.CanvasTexture(c);t.anisotropy=4;return new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({map:t,transparent:true}))}
 
+// ---- 땅 높이: 급식실과 본관 동편은 운동장·본관 서편보다 한 단 높다 ----
+const UP=.6,ss=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+const STEP={x0:11,x1:12.4,z0:16.7,z1:19.3}; // 급식실 앞 작은 계단
+function groundH(x,z){if(x>STEP.x0&&x<=STEP.x1&&z>STEP.z0&&z<STEP.z1)return UP*Math.min(1,Math.ceil((x-STEP.x0)/(STEP.x1-STEP.x0)*4)/4);
+ const e=1-ss((x-37)/6);if(z<10.4)return UP*ss((x-7)/5.2)*e*ss((z+8)/7);return x<=12.4?0:UP*e*(1-ss((z-26.5)/2.1))}
+const raise=(m,ok=()=>true)=>{if(!m?.geometry)return;const P=m.geometry.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i);if(ok(x,z))P.setY(i,P.getY(i)+groundH(x,z))}P.needsUpdate=true;m.geometry.computeBoundingSphere()};
+function terrace(scene){const k=new Kit(),S=.5,V=(x,z)=>[x,groundH(x,z)+.055,z];
+ for(let x=7;x<43;x+=S)for(let z=-8;z<28.7;z+=S){const lo=x<12.4,q=[V(x+.001,z),V(x+S-.001,z),V(x+.001,z+S-.001),V(x+S-.001,z+S-.001)];if(lo&&z+S>10.4||q.every(p=>p[1]<.06))continue;const pave=z>=10.4&&z<26.5&&x<30.5,dark=z>=22&&!pave,c=pave?((Math.floor(x)+Math.floor(z))%2?'#b4b1a6':'#aaa79c'):dark?((Math.floor(x)+Math.floor(z))%2?'#6d7982':'#5d6871'):'#78956B';k.tri(c,q[0],q[1],q[2]);k.tri(c,q[1],q[3],q[2])}
+ // 옹벽: 급식실 앞(운동장 쪽)과 길 옆
+ const wall=(a,b,c,d)=>{const n=Math.ceil(Math.hypot(c-a,d-b)/.5);for(let i=0;i<n;i++){const f=t=>[a+(c-a)*t/n,b+(d-b)*t/n],[x,z]=f(i),[u,w]=f(i+1),h=groundH(Math.max(x,a===c?12.45:x),a===c?z:10.3)+.1,g=groundH(Math.max(u,a===c?12.45:u),a===c?w:10.3)+.1;if(h<.13&&g<.13)continue;k.box('#8f8a80',Math.min(x,u)-.1,0,Math.min(z,w)-.1,Math.max(x,u)+.1,Math.max(h,g),Math.max(z,w)+.1);k.box('#d9d4c6',Math.min(x,u)-.14,Math.max(h,g),Math.min(z,w)-.14,Math.max(x,u)+.14,Math.max(h,g)+.08,Math.max(z,w)+.14)}};
+ wall(12.4,10.4,12.4,STEP.z0);wall(12.4,STEP.z1,12.4,28);wall(8.6,10.4,12.4,10.4);
+ for(let i=0;i<4;i++){const w=(STEP.x1-STEP.x0)/4;k.box(i%2?'#c9c4b8':'#d6d1c4',STEP.x0+i*w,0,STEP.z0,STEP.x1+.05,UP*(i+1)/4+.05,STEP.z1);k.box('#e8b93a',STEP.x0+i*w,UP*(i+1)/4+.05,STEP.z0,STEP.x0+i*w+.07,UP*(i+1)/4+.062,STEP.z1)}
+ for(const z of[STEP.z0-.12,STEP.z1+.12]){for(const[x,y]of[[STEP.x0,0],[STEP.x1,UP]])k.add('cyl','#59656e',x,y+.5,z,.045,1,.045);k.add('box','#59656e',(STEP.x0+STEP.x1)/2,UP/2+1,z,Math.hypot(STEP.x1-STEP.x0,UP),.07,.07,0,0,Math.atan2(UP,STEP.x1-STEP.x0))}
+ // 난간
+ for(const[a,b]of[[10.6,STEP.z0-.3],[STEP.z1+.3,26.2]]){k.box('#59656e',12.36,UP+.95,a,12.44,UP+1.02,b);for(let z=a;z<=b+.01;z+=(b-a)/Math.round((b-a)/1.5))k.add('cyl','#59656e',12.4,UP+.55,z,.035,.95,.035)}
+ const m=k.mesh();m.receiveShadow=true;m.castShadow=true;scene.add(m)}
+
 function buildWorld(scene){
  const g=new Kit(); // 바닥
  g.add('disc','#AAB7A0',0,-.12,0,260,260,1,-Math.PI/2);
@@ -70,21 +87,22 @@ function buildWorld(scene){
  // 주차장
  for(let i=2;i<7;i++)g.box('#f4f7f6',-64+i*3.2,.02,-3.5,-63.85+i*3.2,.05,2.5);
  g.box('#2d74c4',-47.8,.02,-3.4,-45,.05,2.3);g.box('#fff',-46.8,.05,-1.6,-46,.07,.4);
- const ground=new T3.Mesh(g.geo(),mat);ground.receiveShadow=true;const road=P.mesh();road.receiveShadow=true;scene.add(ground,road);
+ const ground=new T3.Mesh(g.geo(),mat);ground.receiveShadow=true;const road=P.mesh();raise(road,(x,z)=>x>12.4||z<10.4);road.receiveShadow=true;scene.add(ground,road);
 
  const b=new Kit(),cream='#f4f0d6',grey='#6d7983',red='#d8402b';
  // ===== 본관: 왼쪽 날개, 유리 현관, 오른쪽 날개 =====
  const wing=(x0,x1,n)=>{b.box(cream,x0,0,-10,x1,7.4,0);b.box('#fdfeff',x0-.15,7.4,-10.15,x1+.15,7.75,.15);const s=(x1-x0)/n;for(const[z,k]of[[0,1],[-10,-1]])for(let i=0;i<n;i++){const x=x0+s*(i+.5);
    b.box(grey,x-s*.42,.6,z,x+s*.42,3.2,z+k*.06);win(b,x-s*.27,1.3,z,s*.24,1.5,'z',k);win(b,x+s*.25,1.3,z,s*.24,1.5,'z',k);
    win(b,x-s*.27,4.7,z,s*.24,1.6,'z',k);win(b,x+s*.25,4.7,z,s*.24,1.6,'z',k);b.box(red,x-s*.11,4.6,z,x+s*.09,6.4,z+k*.22);for(let j=0;j<4;j++)b.box('#b23222',x-s*.11,4.75+j*.42,z,x+s*.09,4.83+j*.42,z+k*.26)}b.box('#4d5963',x0,0,-10.05,x1,.5,.05)};
- wing(-38,-3,8);wing(3,33,4);
+ const up=f=>{const n=b.p.length;f();for(let i=n+1;i<b.p.length;i+=3)b.p[i]+=UP};
+ wing(-38,-3,8);up(()=>wing(3,33,4));b.box(cream,3,0,-10,33,UP,0);b.box('#4d5963',3,0,-10.05,36,UP+.3,.04);
  b.box('#55626c',-38.12,0,-10,-38,2.6,0);b.box('#a92c20',-38.2,4,-6,-38,7,-4.6);
- for(const x of[-22,-20.6,-12,-10.8,10,17,24])b.box('#cfd6da',x,7.7,-4,x+1,9.1,-2.8);
+ for(const x of[-22,-20.6,-12,-10.8,10,17,24])b.box('#cfd6da',x,7.7,-4,x+1,x>3?9.7:9.1,-2.8);
  b.box('#dfe8ee',-7,7.4,-9.5,3,9.6,-1);b.box('#fdfeff',-7.4,9.6,-9.9,3.2,10,-.6);
  b.box('#74828c',-3,0,-10,3,9.6,.5);for(let i=0;i<4;i++)for(let k=0;k<3;k++)b.box((i+k)%3?'#3f8784':'#8cc4c4',-2.6+k*1.8,3.4+i*1.5,.5,-1+k*1.8,4.7+i*1.5,.6);b.box('#1f5a5c',-2.4,0,.5,2.4,2.8,.6);b.box('#fff',-.06,0,.6,.06,2.8,.66);
  b.box(red,-3.6,3,.4,3.6,3.35,3.6);b.box('#fff',-3.6,3.35,.4,3.6,3.5,3.6);for(const x of[-3.2,3.2])b.add('cyl','#59656e',x,1.5,3.3,.12,3,.12);for(let i=0;i<3;i++)b.box('#b9c1c6',-3.5-i*.3,0,.5,3.5+i*.3,.45-i*.15,3+i*.5);
  // 오른쪽 끝 계단탑: 몬스터 목적지 두 곳(옆문, 뒷문)
- b.box('#8496a1',33,0,-10,36,9.2,0);b.box('#fdfeff',32.9,9.2,-10.1,36.1,9.5,.1);b.box('#bcd3df',34,4.6,-.05,35,8.5,.1);
+ b.box('#8496a1',33,0,-10,36,9.2+UP,0);b.box('#fdfeff',32.9,9.2+UP,-10.1,36.1,9.5+UP,.1);b.box('#bcd3df',34,4.6+UP,-.05,35,8.5+UP,.1);
  // ===== 분리수거장(가건물): 조립식 패널 벽, 앞이 트인 지붕, 분리수거함 =====
  {const X=52.5,Y=59.5,Z=13,W=25.5;b.box('#8b959b',X-1.2,.02,Z-.4,Y+.3,.12,W+.4);
   b.box('#8fb3c9',Y-.2,0,Z,Y,3.3,W);for(const z of[Z,W-.2])b.box('#8fb3c9',X+1.6,0,z,Y,3.3,z+.2);for(let z=Z+.6;z<W;z+=.8)b.box('#7299b3',Y-.26,0,z,Y+.05,3.3,z+.12);for(const z of[Z-.05,W-.1])for(let x=X+2;x<Y;x+=.8)b.box('#7299b3',x,0,z,x+.12,3.3,z+.15);
@@ -98,7 +116,7 @@ function buildWorld(scene){
  b.box('#eceff0',14,0,5,27,4,20);b.box('#4c555c',14.4,4,5.4,26.6,4.1,19.6);for(const[x0,z0,x1,z1]of[[14,5,27,5.4],[14,19.6,27,20],[14,5,14.4,20],[26.6,5,27,20]])b.box('#f6fafc',x0,4,z0,x1,4.5,z1);
  b.box('#e39a24',13.6,0,9.5,15,5.4,14);b.box('#2b4a55',13.5,0,10.6,13.62,2.6,13);for(const z of[6.5,8.3,15.5,17.3,19])win(b,14,1.4,z,1.2,1.5,'x',-1);for(const z of[7,10,13,16,19])win(b,27,1.4,z-.6,1.6,1.5,'x',1);for(const x of[16,19,22,25])win(b,x,1.4,20,1.6,1.5,'z',1);
  for(const[x,z]of[[18,8],[22,14],[20,17]])b.box('#dfe6ea',x,4.1,z,x+1.4,5.3,z+1.4);
- for(let i=z0;i<b.p.length;i+=3){b.p[i]=20.5+(b.p[i]-20.5)*.82;b.p[i+1]*=.86;b.p[i+2]=19.5+(b.p[i+2]-12.5)*.82}}
+ for(let i=z0;i<b.p.length;i+=3){b.p[i]=20.5+(b.p[i]-20.5)*.82;b.p[i+1]=b.p[i+1]*.86+UP;b.p[i+2]=19.5+(b.p[i+2]-12.5)*.82}}
  {const z0=b.p.length;
  // ===== 벽돌 건물 =====
  b.box('#965f4e',14,0,35,42,5.5,49);b.box('#9da39b',14,5.5,35,42,11,49);b.box('#fdfeff',13.8,11,34.8,42.2,11.4,49.2);b.box('#c3b796',13.7,10.7,34.7,42.3,11,49.3);
@@ -111,13 +129,13 @@ function buildWorld(scene){
  for(let i=z0;i<b.p.length;i+=3){b.p[i]-=26;b.p[i+2]+=7}}
  // 선생님이 표시해 준 문: 남관 정문, 본관 교무실 문, 본관 계단 문, 팔공관 문. k: 문이 보는 방향(z)
  const door=(x,z,w,h,k,fr='#59656e',gl='#2f6d70')=>{const B=(c,x0,y0,d0,x1,y1,d1)=>b.box(c,x0,y0,Math.min(z+k*d0,z+k*d1),x1,y1,Math.max(z+k*d0,z+k*d1));B(fr,x-w/2-.2,0,0,x+w/2+.2,h+.25,.3);B(gl,x-w/2,.05,.3,x+w/2,h,.36);B('#fff',x-.05,.05,.36,x+.05,h,.42);for(const q of[-1,1])B('#ffd23e',x+q*.22-.04,1,.36,x+q*.22+.04,1.6,.46);B('#c3ccd2',x-w/2-.4,0,.3,x+w/2+.4,.06,1.6)};
- door(24.5,38,4.8,3.2,-1);door(29.25,0,1.9,2.7,1,'#8a6340','#a97b4d');door(34.5,0,1.8,2.7,1);door(7.6,63,4.4,3.3,-1,'#4b5963','#234c50');
+ door(24.5,38,4.8,3.2,-1);up(()=>{door(29.25,0,1.9,2.7,1,'#8a6340','#a97b4d');door(34.5,0,1.8,2.7,1)});door(7.6,63,4.4,3.3,-1,'#4b5963','#234c50');
  // 급식실 출구(동쪽 면, 위치는 임시)
- b.box('#59656e',25.8,0,15,26.1,2.95,17.4);b.box('#2f6d70',26.1,.05,15.2,26.16,2.7,17.2);b.box('#fff',26.16,.05,16.15,26.22,2.7,16.25);b.box('#ffd23e',26.16,1,15.9,26.26,1.6,15.98);b.box('#ffd23e',26.16,1,16.42,26.26,1.6,16.5);
+ up(()=>{b.box('#59656e',25.8,0,15,26.1,2.95,17.4);b.box('#2f6d70',26.1,.05,15.2,26.16,2.7,17.2);b.box('#fff',26.16,.05,16.15,26.22,2.7,16.25);b.box('#ffd23e',26.16,1,15.9,26.26,1.6,15.98);b.box('#ffd23e',26.16,1,16.42,26.26,1.6,16.5);});b.box('#c9c4b8',14.6,0,13.2,26,UP+.02,25.8);
  const bmat=mat.clone();const build=new T3.Mesh(b.geo(),bmat);build.castShadow=build.receiveShadow=true;scene.add(build);
 
  const o=new Kit(); // 소품과 나무
- arch(o,12.6,12.5,12.6,26,1.9,2.9);arch(o,12.3,28,12.3,40,1.9,2.9);arch(o,27.8,13,27.8,25.5,1.9,2.9);
+ arch(o,12.6,12.5,12.6,26,1.9,3.7);arch(o,12.3,28,12.3,40,1.9,2.9);arch(o,27.8,13,27.8,25.5,1.9,2.9);
  for(const x of[-20.8,-4.4])shrub(o,x,2.1,1);for(const x of[10.5,18,25])shrub(o,x,1.9,.8);
  
  for(let i=0;i<14;i++)if(i*3.6-46<4)o.add('cyl','#2c3840',-48+i*3.6,.5,14.4+(i%2)*.01,.12,1,.12);
@@ -139,7 +157,7 @@ function buildWorld(scene){
  for(let i=0;i<30;i++)tree(o,-64+i*4.3,97+rnd()*8,2.2+rnd()*2,i%3==0);for(const[x,z]of[[57,-10],[57,33],[58,8]])tree(o,x,z,2.4,x<0);
  // 둥근 동산
  o.add('sph','#a9b5be',-12,-6,-88,50,32,34);for(let i=0;i<300;i++){const a=rnd()*TAU,t=Math.sqrt(rnd())*.95,x=Math.cos(a)*t,z=Math.sin(a)*t;tree(o,-12+x*50,-88+z*34,2.4+rnd()*1.6,i%7==0,-7+32*Math.sqrt(1-t*t))}
- const pg=o.geo(),prop=new T3.Mesh(pg,mat);prop.castShadow=true;prop.receiveShadow=true;scene.add(prop);
+ const pg=o.geo(),prop=new T3.Mesh(pg,mat);raise(prop,(x,z)=>!(x<13.8&&z>12)&&z<28.6);terrace(scene);prop.castShadow=true;prop.receiveShadow=true;scene.add(prop);
  // 산: 사방을 두르는 설산
  const M=new Kit();for(const[r0,h0,cA,cB]of[[150,20,'#b9c9d9','#eef4fa'],[205,40,'#8aa0bf','#e6eef7']]){const N=72,row=[[],[],[]];for(let i=0;i<=N;i++){const a=(i%N)/N*TAU,s=.72+.28*Math.sin(a*3+r0)+.18*Math.sin(a*11+r0*2)+.12*Math.sin(a*23)-(i%N%2)*.1,back=1+.35*Math.max(0,Math.cos(a+2.0));for(const[k,rr,hh]of[[0,r0,-1],[1,r0+22+(i%N%2)*9,h0*.5*s*back],[2,r0+44,h0*s*back]])row[k].push([Math.cos(a)*rr,hh,Math.sin(a)*rr])}
   for(let i=0;i<N;i++)for(let k=0;k<2;k++){const q=[row[k][i],row[k][i+1],row[k+1][i],row[k+1][i+1]];M.tri(k?cB:cA,q[0],q[1],q[2]);M.tri(i%2?cB:cA,q[1],q[3],q[2])}}

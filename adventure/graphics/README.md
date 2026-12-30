@@ -28,3 +28,4 @@ Mystery in Gongsan과 The First Day of Middle School을 표시합니다. 배경�
 
 - 운동장 둘레의 건물 쪽 나무는 실제로 없습니다. garden.js에서 서쪽 펜스 쪽 8그루(x < -40)만 남겼습니다. 다음 작업에서도 되살리지 마세요.
 - 급식실은 2026-12-30에 실제 구조로 새로 만들었습니다(game.js의 cafeRoom). interior()는 이 방에 호출되지 않습니다.
+- 급식실과 본관 동편은 땅이 한 단(0.6) 높습니다. 높이는 school.js의 groundH(x,z)가 정하고, garden()과 exterior()가 돌려주는 메시는 게임이 그 높이만큼 올립니다. 새 바깥 소품도 y=0 기준으로 만들고 메시를 돌려주세요.

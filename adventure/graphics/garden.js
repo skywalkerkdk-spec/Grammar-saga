@@ -3,9 +3,33 @@
 const installed=new WeakMap();
 function garden({out,WALL,ROADS,ren}){
  if(installed.has(out))return installed.get(out);
- const barriers=[];
+ // March foliage. Match only the school's vegetation palette on the outdoor props.
+ const hues=['#f4f9fd','#dbe6f1','#e8f0f7','#c8d6e4','#eff6fb','#f6fafd'].map(h=>new THREE.Color(h));
+ const foliage=['#83a477','#739668','#688962','#587d60','#56806b','#80a363'].map(h=>new THREE.Color(h));
+ for(const object of out.children){
+  const a=object.geometry?.attributes?.color;
+  if(!a||object.material!==mat||!object.castShadow||!object.receiveShadow||a.count<10000)continue;
+  let changed=false;
+  for(let j=0;j<a.count;j+=3){
+   const v=a.getX(j),w=a.getY(j),u=a.getZ(j);
+   if(v<.55||object.geometry.attributes.position.getX(j)<-75)continue;
+   for(let h=0;h<hues.length;h++){
+    const c=hues[h];
+    if(Math.abs(c.r-v)+Math.abs(c.g-w)+Math.abs(c.b-u)>.00001)continue;
+    const f=foliage[h];
+    for(let i=0;i<3;i++)a.setXYZ(j+i,f.r,f.g,f.b);
+    changed=true;break;
+   }
+  }
+  if(changed)a.needsUpdate=true;
+ }
+ const barriers=[], leaves=[];
 let seed=76;const r=()=> (seed=seed*16807%2147483647)/2147483647,k=new Kit(),trees=[];
-const puff=(x,y,z,w,h,c)=>k.add('ico',c,x,y,z,w,h,w*.91,0,r()*6);
+const puff=(x,y,z,w,h,c)=>{
+ const start=k.c.length/3;
+ k.add('ico',c,x,y,z,w,h,w*.91,0,r()*6);
+ if(y>1.1) leaves.push([start,k.c.length/3]);
+};
 function plant(x,z,s){
  const b=.13*s;trees.push([x,z]);barriers.push([x-b,z-b,x+b,z+b,2.4*s]);
  k.add('cyl','#644937',x,s,z,b,s*2,b);
@@ -33,9 +57,20 @@ for(let i=0;i<32;i++){
 }
 let m=k.mesh();m.castShadow=m.receiveShadow=true;out.add(m);ren.shadowMap.needsUpdate=true;
 WALL.push(...barriers);
+m.userData.bloom=()=>{
+ const color=m.geometry.attributes.color;
+ const pink=['#eb98af','#ffcad8','#ffb6ca','#f7d5de'].map(v=>new THREE.Color(v));
+ leaves.forEach(([a,b],i)=>{const col=pink[i%4];for(let j=a;j<b;j++)color.setXYZ(j,col.r,col.g,col.b)});
+ color.needsUpdate=true;
+};
+// React to the existing ending flag without changing the game loop.
+m.onBeforeRender=()=>{
+ if(typeof S!=='undefined'&&S.done){m.userData.bloom();m.onBeforeRender=()=>{}}
+};
 installed.set(out,m);
 return m;
 }
 window.AdventureGraphics ??= {};
 window.AdventureGraphics.garden=garden;
+
 })();

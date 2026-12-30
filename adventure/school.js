@@ -109,8 +109,9 @@ function buildWorld(scene){
  // ===== 체육관 =====
  b.box('#d7dcdd',14,0,56,40,9,76);for(let i=1;i<7;i++)b.box('#b9c2c6',13.95,i*1.25,55.95,40.05,i*1.25+.08,76.05);b.box('#b3a489',13.4,5,58,17,12,72);b.box('#fdfeff',14,9,56,40,9.4,76);b.box('#fdfeff',13.2,12,57.8,17.2,12.4,72.2);b.box('#234c50',13.85,.8,61,14,4.4,69);for(const z of[61,65,69])b.box('#fff',13.8,.8,z-.08,14,4.4,z+.08);
  for(let i=z0;i<b.p.length;i+=3){b.p[i]-=26;b.p[i+2]+=7}}
- // 남관 출입구(임시 위치)
- b.box('#59656e',13.6,0,40.6,14,3.5,44.4);b.box('#2f6d70',13.5,0,40.9,13.7,3.1,44.1);b.box('#fff',13.44,0,42.44,13.6,3.1,42.56);b.box('#d8402b',11.6,3.5,40.2,14,3.75,44.8);
+ // 선생님이 표시해 준 문: 남관 정문, 본관 교무실 문, 본관 계단 문, 팔공관 문. k: 문이 보는 방향(z)
+ const door=(x,z,w,h,k,fr='#59656e',gl='#2f6d70')=>{const B=(c,x0,y0,d0,x1,y1,d1)=>b.box(c,x0,y0,Math.min(z+k*d0,z+k*d1),x1,y1,Math.max(z+k*d0,z+k*d1));B(fr,x-w/2-.2,0,0,x+w/2+.2,h+.25,.3);B(gl,x-w/2,.05,.3,x+w/2,h,.36);B('#fff',x-.05,.05,.36,x+.05,h,.42);for(const q of[-1,1])B('#ffd23e',x+q*.22-.04,1,.36,x+q*.22+.04,1.6,.46);B('#c3ccd2',x-w/2-.4,0,.3,x+w/2+.4,.06,1.6)};
+ door(31.5,38,4.8,3.2,-1);door(29.25,0,1.9,2.7,1,'#8a6340','#a97b4d');door(34.5,0,1.8,2.7,1);door(7.6,63,4.4,3.3,-1,'#4b5963','#234c50');
  const bmat=mat.clone();const build=new T3.Mesh(b.geo(),bmat);build.castShadow=build.receiveShadow=true;scene.add(build);
 
  const o=new Kit(); // 소품과 나무
@@ -142,7 +143,7 @@ function buildWorld(scene){
   for(let i=0;i<N;i++)for(let k=0;k<2;k++){const q=[row[k][i],row[k][i+1],row[k+1][i],row[k+1][i+1]];M.tri(k?cB:cA,q[0],q[1],q[2]);M.tri(i%2?cB:cA,q[1],q[3],q[2])}}
  const mm=new T3.Mesh(M.geo(),mat);scene.add(mm);
  // 전광판과 이름판
- const clock=sign(6,2.4,(c,w,h)=>{c.fillStyle='#190f11';c.fillRect(0,0,w,h);c.fillStyle='#ff3b28';c.font=`bold ${h*.85}px monospace`;c.textAlign='center';c.textBaseline='middle';const D=new Date();c.fillText(String(D.getHours()).padStart(2,'0')+':'+String(D.getMinutes()).padStart(2,'0'),w/2,h*.54)});clock.position.set(13.8,5.6,42.5);clock.rotation.y=-Math.PI/2;scene.add(clock);
+ const clock=sign(6,2.4,(c,w,h)=>{c.fillStyle='#190f11';c.fillRect(0,0,w,h);c.fillStyle='#ff3b28';c.font=`bold ${h*.85}px monospace`;c.textAlign='center';c.textBaseline='middle';const D=new Date();c.fillText(String(D.getHours()).padStart(2,'0')+':'+String(D.getMinutes()).padStart(2,'0'),w/2,h*.54)});clock.position.set(13.8,4.4,42.5);clock.rotation.y=-Math.PI/2;scene.add(clock);
  const nm=sign(9,3,(c,w,h)=>{c.fillStyle='#a92c20';c.beginPath();c.roundRect(4,4,w-8,h-8,24);c.fill();c.strokeStyle='#fff';c.lineWidth=8;c.stroke();c.fillStyle='#fff';c.font=`${h*.62}px Jua,'Noto Sans KR',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('팔공관',w/2,h*.54)});nm.position.set(-12.7,9.4,72);nm.rotation.y=-Math.PI/2;scene.add(nm);
  for(const k of[-1,1]){const gs=sign(5.6,1.25,(c,w,h)=>{c.fillStyle='#1f4f3c';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font=`${h*.68}px Jua,'Noto Sans KR',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('공산중학교',w/2,h*.55)});gs.position.set(-60.5,4.95,-15.8+k*.5);gs.rotation.y=k>0?0:Math.PI;scene.add(gs)}
  const tr=sign(5,1.5,(c,w,h)=>{c.fillStyle='#fffdf0';c.fillRect(0,0,w,h);c.strokeStyle='#2d9a5b';c.lineWidth=10;c.strokeRect(5,5,w-10,h-10);c.fillStyle='#1e6b40';c.font=`${h*.52}px Jua,'Noto Sans KR',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('분리수거장',w/2,h*.55)});tr.position.set(51.1,4.7,19.2);tr.rotation.y=-Math.PI/2;scene.add(tr);

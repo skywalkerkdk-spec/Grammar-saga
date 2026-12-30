@@ -60,18 +60,19 @@ function sign(w,h,draw,px=64){const c=document.createElement('canvas');c.width=w
 const UP=.6,ss=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 const STEP={x0:11,x1:12.4,z0:16.7,z1:19.3}; // 급식실 앞 작은 계단
 function groundH(x,z){if(x>STEP.x0&&x<=STEP.x1&&z>STEP.z0&&z<STEP.z1)return UP*Math.min(1,Math.ceil((x-STEP.x0)/(STEP.x1-STEP.x0)*4)/4);
- const e=1-ss((x-37)/6);if(z<10.4)return UP*ss((x-7)/5.2)*e*ss((z+8)/7);return x<=12.4?0:UP*e*(1-ss((z-26.5)/2.1))}
+ const e=1-ss((x-37)/6);if(x<=12.4)return 0;if(z<10.4)return UP*e*ss((z+8)/7);return UP*e*(1-ss((z-26.5)/2.1))}
 const raise=(m,ok=()=>true)=>{if(!m?.geometry)return;const P=m.geometry.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i);if(ok(x,z))P.setY(i,P.getY(i)+groundH(x,z))}P.needsUpdate=true;m.geometry.computeBoundingSphere()};
 function terrace(scene){const k=new Kit(),S=.5,V=(x,z)=>[x,groundH(x,z)+.055,z];
- for(let x=7;x<43;x+=S)for(let z=-8;z<28.7;z+=S){const lo=x<12.4,q=[V(x+.001,z),V(x+S-.001,z),V(x+.001,z+S-.001),V(x+S-.001,z+S-.001)];if(lo&&z+S>10.4||q.every(p=>p[1]<.06))continue;const pave=z>=10.4&&z<26.5&&x<30.5,dark=z>=22&&!pave,c=pave?((Math.floor(x)+Math.floor(z))%2?'#b4b1a6':'#aaa79c'):dark?((Math.floor(x)+Math.floor(z))%2?'#6d7982':'#5d6871'):'#78956B';k.tri(c,q[0],q[1],q[2]);k.tri(c,q[1],q[3],q[2])}
+ for(let x=12.5;x<43;x+=S)for(let z=-8;z<28.7;z+=S){const q=[V(x+.001,z),V(x+S-.001,z),V(x+.001,z+S-.001),V(x+S-.001,z+S-.001)];if(q.every(p=>p[1]<.06))continue;const pave=z>=10.4&&z<26.5&&x<30.5,dark=z>=22&&!pave,c=pave?((Math.floor(x)+Math.floor(z))%2?'#b4b1a6':'#aaa79c'):dark?((Math.floor(x)+Math.floor(z))%2?'#6d7982':'#5d6871'):'#78956B';k.tri(c,q[0],q[1],q[2]);k.tri(c,q[1],q[3],q[2])}
  // 옹벽: 급식실 앞(운동장 쪽)과 길 옆
  const wall=(a,b,c,d)=>{const n=Math.ceil(Math.hypot(c-a,d-b)/.5);for(let i=0;i<n;i++){const f=t=>[a+(c-a)*t/n,b+(d-b)*t/n],[x,z]=f(i),[u,w]=f(i+1),h=groundH(Math.max(x,a===c?12.45:x),a===c?z:10.3)+.1,g=groundH(Math.max(u,a===c?12.45:u),a===c?w:10.3)+.1;if(h<.13&&g<.13)continue;k.box('#8f8a80',Math.min(x,u)-.1,0,Math.min(z,w)-.1,Math.max(x,u)+.1,Math.max(h,g),Math.max(z,w)+.1);k.box('#d9d4c6',Math.min(x,u)-.14,Math.max(h,g),Math.min(z,w)-.14,Math.max(x,u)+.14,Math.max(h,g)+.08,Math.max(z,w)+.14)}};
- wall(12.4,10.4,12.4,STEP.z0);wall(12.4,STEP.z1,12.4,28);wall(8.6,10.4,12.4,10.4);
+ wall(12.4,.2,12.4,STEP.z0);wall(12.4,STEP.z1,12.4,28);
  for(let i=0;i<4;i++){const w=(STEP.x1-STEP.x0)/4;k.box(i%2?'#c9c4b8':'#d6d1c4',STEP.x0+i*w,0,STEP.z0,STEP.x1+.05,UP*(i+1)/4+.05,STEP.z1);k.box('#e8b93a',STEP.x0+i*w,UP*(i+1)/4+.05,STEP.z0,STEP.x0+i*w+.07,UP*(i+1)/4+.062,STEP.z1)}
  for(const z of[STEP.z0-.12,STEP.z1+.12]){for(const[x,y]of[[STEP.x0,0],[STEP.x1,UP]])k.add('cyl','#59656e',x,y+.5,z,.045,1,.045);k.add('box','#59656e',(STEP.x0+STEP.x1)/2,UP/2+1,z,Math.hypot(STEP.x1-STEP.x0,UP),.07,.07,0,0,Math.atan2(UP,STEP.x1-STEP.x0))}
  // 난간
- for(const[a,b]of[[10.6,STEP.z0-.3],[STEP.z1+.3,26.2]]){k.box('#59656e',12.36,UP+.95,a,12.44,UP+1.02,b);for(let z=a;z<=b+.01;z+=(b-a)/Math.round((b-a)/1.5))k.add('cyl','#59656e',12.4,UP+.55,z,.035,.95,.035)}
- const m=k.mesh();m.receiveShadow=true;m.castShadow=true;scene.add(m)}
+ for(const[a,b]of[[4,STEP.z0-.3],[STEP.z1+.3,26.2]]){k.box('#59656e',12.36,UP+.95,a,12.44,UP+1.02,b);for(let z=a;z<=b+.01;z+=(b-a)/Math.round((b-a)/1.5))k.add('cyl','#59656e',12.4,UP+.55,z,.035,.95,.035)}
+ const m=k.mesh();m.receiveShadow=true;m.castShadow=true;scene.add(m);
+ const sg=sign(5,.8,(g,w,h)=>{g.fillStyle='#1f3d5a';g.beginPath();g.roundRect(0,0,w,h,12);g.fill();g.fillStyle='#fff';g.font=`700 ${h*.42}px 'Noto Sans KR',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('본관 동편은 급식실 계단으로 ▶',w/2,h*.54)});sg.position.set(12.28,1.25,7.3);sg.rotation.y=-Math.PI/2;scene.add(sg)}
 
 function buildWorld(scene){
  const g=new Kit(); // 바닥
@@ -87,7 +88,7 @@ function buildWorld(scene){
  // 주차장
  for(let i=2;i<7;i++)g.box('#f4f7f6',-64+i*3.2,.02,-3.5,-63.85+i*3.2,.05,2.5);
  g.box('#2d74c4',-47.8,.02,-3.4,-45,.05,2.3);g.box('#fff',-46.8,.05,-1.6,-46,.07,.4);
- const ground=new T3.Mesh(g.geo(),mat);ground.receiveShadow=true;const road=P.mesh();raise(road,(x,z)=>x>12.4||z<10.4);road.receiveShadow=true;scene.add(ground,road);
+ const ground=new T3.Mesh(g.geo(),mat);ground.receiveShadow=true;const road=P.mesh();{const Q=road.geometry.attributes.position;for(let i=0;i<Q.count;i++){const x=Q.getX(i);if(Q.getZ(i)<10.4&&Math.abs(x-12.4)<.8)Q.setX(i,x<=12.4?12.38:12.42)}raise(road,x=>x>12.4)}road.receiveShadow=true;scene.add(ground,road);
 
  const b=new Kit(),cream='#f4f0d6',grey='#6d7983',red='#d8402b';
  // ===== 본관: 왼쪽 날개, 유리 현관, 오른쪽 날개 =====
@@ -135,7 +136,7 @@ function buildWorld(scene){
  const bmat=mat.clone();const build=new T3.Mesh(b.geo(),bmat);build.castShadow=build.receiveShadow=true;scene.add(build);
 
  const o=new Kit(); // 소품과 나무
- arch(o,12.6,12.5,12.6,26,1.9,3.7);arch(o,12.3,28,12.3,40,1.9,2.9);arch(o,27.8,13,27.8,25.5,1.9,2.9);
+ arch(o,13.5,12.5,13.5,26,2,3.7);arch(o,12.3,28,12.3,40,1.9,2.9);arch(o,27.8,13,27.8,25.5,1.9,2.9);
  for(const x of[-20.8,-4.4])shrub(o,x,2.1,1);for(const x of[10.5,18,25])shrub(o,x,1.9,.8);
  
  for(let i=0;i<14;i++)if(i*3.6-46<4)o.add('cyl','#2c3840',-48+i*3.6,.5,14.4+(i%2)*.01,.12,1,.12);
@@ -157,7 +158,7 @@ function buildWorld(scene){
  for(let i=0;i<30;i++)tree(o,-64+i*4.3,97+rnd()*8,2.2+rnd()*2,i%3==0);for(const[x,z]of[[57,-10],[57,33],[58,8]])tree(o,x,z,2.4,x<0);
  // 둥근 동산
  o.add('sph','#a9b5be',-12,-6,-88,50,32,34);for(let i=0;i<300;i++){const a=rnd()*TAU,t=Math.sqrt(rnd())*.95,x=Math.cos(a)*t,z=Math.sin(a)*t;tree(o,-12+x*50,-88+z*34,2.4+rnd()*1.6,i%7==0,-7+32*Math.sqrt(1-t*t))}
- const pg=o.geo(),prop=new T3.Mesh(pg,mat);raise(prop,(x,z)=>!(x<13.8&&z>12)&&z<28.6);terrace(scene);prop.castShadow=true;prop.receiveShadow=true;scene.add(prop);
+ const pg=o.geo(),prop=new T3.Mesh(pg,mat);raise(prop,(x,z)=>!(x<14.6&&z>12)&&z<28.6);terrace(scene);prop.castShadow=true;prop.receiveShadow=true;scene.add(prop);
  // 산: 사방을 두르는 설산
  const M=new Kit();for(const[r0,h0,cA,cB]of[[150,20,'#b9c9d9','#eef4fa'],[205,40,'#8aa0bf','#e6eef7']]){const N=72,row=[[],[],[]];for(let i=0;i<=N;i++){const a=(i%N)/N*TAU,s=.72+.28*Math.sin(a*3+r0)+.18*Math.sin(a*11+r0*2)+.12*Math.sin(a*23)-(i%N%2)*.1,back=1+.35*Math.max(0,Math.cos(a+2.0));for(const[k,rr,hh]of[[0,r0,-1],[1,r0+22+(i%N%2)*9,h0*.5*s*back],[2,r0+44,h0*s*back]])row[k].push([Math.cos(a)*rr,hh,Math.sin(a)*rr])}
   for(let i=0;i<N;i++)for(let k=0;k<2;k++){const q=[row[k][i],row[k][i+1],row[k+1][i],row[k+1][i+1]];M.tri(k?cB:cA,q[0],q[1],q[2]);M.tri(i%2?cB:cA,q[1],q[3],q[2])}}

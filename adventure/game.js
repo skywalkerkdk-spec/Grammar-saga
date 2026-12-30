@@ -43,9 +43,9 @@ const glow=()=>S.done?1:!S.gate?.8:S.got.length/list().length*.85;
 function mood(slow){const to=glow();if(S.done&&!bloomed){bloomed=true;world.bloom();petals.visible=true;ren.shadowMap.needsUpdate=true}if(!slow)return shade(to);const from=bright,t0=performance.now();const go2=n=>{const k=Math.min(1,(n-t0)/2500);shade(num(from,to,k));if(k<1&&!S.done)requestAnimationFrame(go2)};requestAnimationFrame(go2)}
 // 건물 벽: [x0,z0,x1,z1,높이]
 const WALL=[[-38.3,-10.3,-3,.3,7.7],[-3,-10.3,3,.7,9.6],[3,-10.3,36.2,.3,8],[14.6,13.2,26,25.8,3.6],[13.4,37.7,42.3,52.3,11.4],[-12.9,62.8,14.2,83.2,9.4],[59.1,12.8,60,25.8,3],[54,12.8,60,13.3,3],[54,25.2,60,25.8,3],[55.9,13.4,58.2,25,2],[-66,-16.2,-63.4,-15.5,2],[-57.6,-16.2,58,-15.5,2],[-57,-2.8,-54.8,1.8,1.5],[-53.8,-2.8,-51.6,1.8,1.5],[-50.6,-2.8,-48.4,1.8,1.5],
-[12.25,10.3,12.55,16.65,.9],[12.25,19.35,12.55,28,.9],[8.6,10.25,12.5,10.55,.7],[11,16.45,12.4,16.65,.9],[11,19.35,12.4,19.55,.9]];
+[12.25,.3,12.55,16.65,.9],[12.25,19.35,12.55,28,.9],[11,16.45,12.4,16.65,.9],[11,19.35,12.4,19.55,.9]];
 // 카메라만 막는 지붕: [.., 윗면, 아랫면]
-const ROOF=[...WALL.map(w=>[...w,0]),[-3.8,.3,3.8,3.8,3.8,2.9],[11.4,12.3,13.8,26.2,5,3.5],[11.1,27.8,13.5,40.2,4.2,2.7],[26.6,12.8,29,25.7,4.8,3.3],[51,12.2,60,26.4,5,2.9]];
+const ROOF=[...WALL.map(w=>[...w,0]),[-3.8,.3,3.8,3.8,3.8,2.9],[12.4,12.3,14.8,26.2,5,3.5],[11.1,27.8,13.5,40.2,4.2,2.7],[26.6,12.8,29,25.7,4.8,3.3],[51,12.2,60,26.4,5,2.9]];
 const wall0=WALL.length;
 raise(window.AdventureGraphics?.garden?.({out,WALL,ROADS,ren}));
 // 그래픽 모듈이 심은 나무의 잎을 카메라가 피하게 한다(줄기 반지름으로 나무 크기를 셈)
@@ -180,6 +180,16 @@ const climb=(id,key='A')=>{const e=indoor(id).spots.find(q=>q.stair===key);[0,1,
 const seen=new Set();
 function haunt(){const n=S.got.length;if(S.done||!S.gate||seen.has(n)||!(n===0||n%2))return;const d=here==='out'?[24,20,28,16]:[11,8],W=SC[here].walls;for(const r of d)for(const o of here==='out'?[0,.5,-.5,.9,-.9]:[Math.PI/2,-Math.PI/2]){const x=P.x+Math.sin((here==='out'?P.a:0)+o)*r,z=here==='out'?P.z+Math.cos(P.a+o)*r:1.6;if(!inside(x,z)||hit(x,z,W))continue;const g=person(SHADOW);g.position.set(x,here==='out'?groundH(x,z):0,z);SC[here].scene.add(g);ghost={g,x,z,t:0,scene:SC[here].scene};seen.add(n);return}}
 function ghostTick(dt){if(!ghost)return;const G=ghost,D=Math.hypot(G.x-P.x,G.z-P.z);G.g.rotation.y=Math.atan2(P.x-G.x,P.z-G.z);if(!G.go&&(D<(here==='out'?11:5)||(G.t+=dt)>14)){G.go=1;scare()}if(G.go){G.g.scale.y*=1-dt*2;G.g.position.y+=dt*1.5;G.g.scale.x=G.g.scale.z*=1-dt*4;if(G.g.scale.x<.05){G.scene.remove(G.g);ghost=null}}}
+// 바깥 길 안내: 단이 막힌 곳은 급식실 앞 계단으로 돌아가게 화살표를 이끈다
+function route([X,Z]){const{x,z}=P,hiP=x>12.4&&z<27.5,hiT=X>12.4&&Z<27.5,cafe=hiT&&X<14.7&&Z>12.4;
+ if(z<-13&&x<-55)return[-60.3,-9];if(x<-37&&z<4.5&&X>-38)return[-42,6.5];
+ if(x<13.6&&z>33.5&&z<53&&X>13&&X<42&&Z<38)return[11.4,32.6];
+ if(cafe&&x>12.4){if(z>26.8)return x>14.3?[13.5,28]:[X,Z];if(x>26&&z>12)return[28,10.8];if(x>14)return[13.5,11.6];return[X,Z]}
+ if(!hiP&&hiT&&x<=12.4)return x>9.8&&Math.abs(z-18)<1.2?[13.5,18]:[10.4,18];
+ if(!hiP&&!hiT&&x<=12.4&&z<28.5&&X>12.4)return[9,31];
+ if(hiP&&hiT){if(x<14.6&&z>12.4&&!(X<14.6&&Z>12.4))return[13.5,11.6];if(x<27&&z<13.2&&X>27&&Z>10)return[28,11.4];if(x>26&&z>12.5&&X<26)return[28,11]}
+ if(hiP&&!hiT){if(X>12.4){if(x<14.6)return Math.abs(z-18)<1.2?[10.4,18]:[13.5,18];if(x<26.5&&z<13.2)return[28,11.4];return[X,Z]}if(x<14.6)return Math.abs(z-18)<1.2?[10.4,18]:[13.5,18];return x>26&&z>12.5?[28,11]:[13.5,11.6]}
+ return[X,Z]}
 // ---- 목표와 안내 ----
 const target=()=>{if(!S.gate)return{name:'교문 앞의 종이',floor:'out',xy:[-60.5,-19]};if(S.done)return null;if(all())return{name:'역사자료실',at:'본관 2층',floor:'main2',xy:[SC.main2.cen['역사자료실'][0],1]};const L=list().filter(p=>!S.got.includes(p.id)),q=L.find(p=>p.id===want)||L[0];const n=SC[q.floor].npc.find(n=>n.q===q);return{name:q.name,at:q.at,floor:q.floor,xy:[n.x,n.z]}};
 function way(t){if(t.floor===here)return t.xy;const b=here!=='out'&&FLOORS[here].b,tb=t.floor!=='out'&&FLOORS[t.floor].b;const best=(L,f)=>L.reduce((m,q)=>{const v=f(q);return v<m[0]?[v,q]:m},[1e9,L[0]])[1],near2=q=>Math.hypot(q.x-P.x,q.z-P.z);
@@ -190,7 +200,9 @@ const say1=(m,ms=2600)=>{$('tip').textContent=m;$('tip').style.opacity=1;clearTi
 function minimap(){const g=$('map').getContext('2d'),X=x=>(x+68)*2.25,Z=z=>(z+32)*2.3+6;g.clearRect(0,0,300,300);g.fillStyle='#6d5c45';g.beginPath();g.ellipse(X(-24),Z(36),64,50,0,0,7);g.fill();g.fillStyle='#93a3b3';for(const w of WALL.slice(0,6))g.fillRect(X(w[0]),Z(w[1]),(w[2]-w[0])*2.25,(w[3]-w[1])*2.3);g.fillStyle='#93a3b3';g.fillRect(X(53),Z(13),16,28);g.fillStyle='#fff';g.font='700 19px "Noto Sans KR"';g.textAlign='center';for(const[n,x,z]of[['본관',-2,-2],['급식실',21,22.5],['남관',28,48],['팔공관',1,76],['교문',-49,-21]])g.fillText(n,X(x),Z(z));
  const t=target();if(t){const[x,z]=here==='out'?way(t):[0,0];g.fillStyle='#ffd23e';g.beginPath();g.arc(X(x),Z(z),9,0,7);g.fill()}g.save();g.translate(X(P.x),Z(P.z));g.rotate(-P.a+Math.PI);g.fillStyle='#ff5a48';g.beginPath();g.moveTo(0,-13);g.lineTo(9,10);g.lineTo(-9,10);g.fill();g.restore()}
 const LB=[...DOORS.map(d=>[d.n,d.lx??d.x,4,d.z]),['분리수거장',52,4,19]].map(([n,x,y,z])=>{const e=document.createElement('div');e.className='lb';e.textContent=n;$('lbs').append(e);return{e,p:new T3.Vector3(x,y,z)}});
-function labels(){for(const l of LB){const D=Math.hypot(l.p.x-P.x,l.p.z-P.z),v=l.p.clone().project(cam),on=here==='out'&&!$('play').hidden&&!busy&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1&&D<60&&D>3;l.e.style.display=on?'':'none';if(on)l.e.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px) translate(-50%,-50%)`}}
+function labels(){const put=[];for(const l of LB){l.D=Math.hypot(l.p.x-P.x,l.p.z-P.z)}for(const l of[...LB].sort((a,b)=>a.D-b.D)){const D=l.D,v=l.p.clone().project(cam);let on=here==='out'&&!$('play').hidden&&!busy&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1&&D<60&&D>3;const x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight,w=(l.e.textContent.length*14+26)/2;
+ // 겹치는 이름표는 가까운 것만 보인다
+ if(on&&put.some(q=>Math.abs(q[0]-x)<q[2]+w&&Math.abs(q[1]-y)<28))on=false;l.e.style.display=on?'':'none';if(on){put.push([x,y,w]);l.e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`}}}
 // ---- 그림: art 폴더에 파일이 있으면 자동으로 쓴다 ----
 const ART={},HK=['short','bob','tail'];
 // 가벼운 사본(art/web/*.webp)을 먼저 쓰고, 없으면 원본을 쓴다. 첫 화면 그림을 먼저, 나머지는 시작할 때 받는다.
@@ -278,7 +290,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;let jx=J.x+(
  const S0=SC[here];for(const n of S0.npc){n.b.position.y=2.55+Math.sin(now/300)*.1;n.b.rotation.y=now/500;n.g.userData.head.rotation.z=Math.sin(now/900+n.x)*.05}slipB.position.y=1.5+Math.sin(now/300)*.12;ghostTick(dt);
  if(turning){const d=Math.atan2(Math.sin(-turning.rotation.y),Math.cos(-turning.rotation.y));turning.rotation.y+=d*Math.min(1,dt*3)}
  if(petals.visible){for(let i=0;i<pa.length;i+=3){pa[i+1]-=dt*1.1;pa[i]+=Math.sin(now/900+i)*dt*.7;if(pa[i+1]<0)pa[i+1]=16}pg.attributes.position.needsUpdate=true;petals.position.set(P.x,0,P.z)}
- const t=target();arrow.visible=!!t&&!busy;if(t){const[x,z]=way(t);if(Math.hypot(x-P.x,z-P.z)<2.3)arrow.visible=false;const a=Math.atan2(x-P.x,z-P.z);arrow.position.set(P.x+Math.sin(a)*1.1,.22+lift+frame.h,P.z+Math.cos(a)*1.1);arrow.rotation.y=a}
+ const t=target();arrow.visible=!!t&&!busy;if(t){const w0=way(t),[x,z]=here==='out'?route(w0):w0;if(Math.hypot(x-P.x,z-P.z)<2.3)arrow.visible=false;const a=Math.atan2(x-P.x,z-P.z);arrow.position.set(P.x+Math.sin(a)*1.1,.22+lift+frame.h,P.z+Math.cos(a)*1.1);arrow.rotation.y=a}
  // 카메라
  if(!$('title').hidden){const a=now/9000;cam.position.set(-60.5+Math.sin(a)*2,3.2,-31);cam.lookAt(-50,4,10)}
  else if(V.cut){const c=V.cut;cam.position.set(c.x,c.y,c.z);cam.lookAt(c.tx,c.ty,c.tz)}

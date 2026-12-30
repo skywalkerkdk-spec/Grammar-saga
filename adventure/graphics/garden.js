@@ -49,13 +49,7 @@ for(const [lo,hi] of [[-36,-14],[-9.8,-4.5],[4.5,26]]){
  for(let j=0;j<3;j++){let a=x+r()*.36; puff(a,.44,3.38,.17,.2,'#769556');puff(a,.62+r()*.1,3.4,.104,.098,['#f3e2cb','#db899a','#ffc581'][Math.floor(r()*3)])}}
 }
 for(let x of [-34,-29,-24,-16,-7.25,6.8,14.3,21.5])plant(x,2.23,.77+r()*.17);
-for(let i=0;i<32;i++){
- let a=i*Math.PI/16,x=-24+31.1*Math.cos(a),z=36+23.9*Math.sin(a);
- if(Math.abs(z-36)<6||z>56.7||i===24||i===28)continue;
- if(ROADS.some(R=>R.some(q=>Math.hypot(x-q[0],z-q[1])<2.9)))continue;
- if(x>-40)continue; // 학교 확인(2026-12-30): 실제로는 펜스 쪽(서쪽)에만 나무가 있음
- plant(x,z,1.75+r()*.68);
-}
+// 학교 확인(2026-12-30): 운동장과 축구 골대 둘레에는 나무를 심지 않는다
 let m=k.mesh();m.castShadow=m.receiveShadow=true;out.add(m);ren.shadowMap.needsUpdate=true;
 WALL.push(...barriers);
 m.userData.bloom=()=>{

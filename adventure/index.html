@@ -50,6 +50,8 @@ input,textarea{background:#0d131b;border:1px solid #5b6b7d;border-radius:10px;mi
 .lb{position:fixed;left:0;top:0;pointer-events:none;background:rgba(16,22,31,.78);border-radius:8px;padding:2px 10px;font-size:14px;white-space:nowrap}
 @media(max-width:640px){#map{width:104px;height:104px}#loc{padding:5px 10px}#loc b{font-size:16px}#loc span{font-size:13px}.hb{padding:0 10px;font-size:15px}#hud{gap:6px}.card{padding:18px 16px}#dlg p{font-size:17px}}
 @media(max-height:480px){#map{width:96px;height:96px}#dlg{min-height:96px;padding:10px 16px}#stick{left:16px;bottom:14px;width:112px;height:112px}#act{bottom:18px}}
+#dlg.pic{padding-left:150px}#dI{position:absolute;left:8px;bottom:0;width:136px;pointer-events:none}@media(max-width:640px){#dlg.pic{padding-left:112px}#dI{width:104px;left:4px}}
+.pimg .note{background:var(--pimg) center/100% 100%;clip-path:none;padding:30px 44px}
 textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 </style></head><body>
 <canvas id="cv" aria-label="3D 학교 탐험 화면"></canvas><div id="lbs"></div>
@@ -59,7 +61,7 @@ textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 </div>
 <div id="adm" hidden><button id="aA">쪽지 모두 받기</button><button id="aH">역사자료실 앞으로</button><button id="aN">다음 장소로 이동</button></div>
 <div id="tip" role="status"></div><div id="dark"></div>
-<div id="dlg" hidden><b id="dW"></b><p id="dT" aria-live="polite"></p><div id="cho"></div><small id="dN">누르면 다음</small></div>
+<div id="dlg" hidden><img id="dI" alt="" hidden><b id="dW"></b><p id="dT" aria-live="polite"></p><div id="cho"></div><small id="dN">누르면 다음</small></div>
 <div class="ov" id="title"><div class="card"><h1>10년 뒤에서 온 편지</h1><p>공산중학교 입학식 날 아침, 교문 앞에서 쪽지 한 장을 주웠다.</p>
 <input id="nm" maxlength="10" placeholder="이름을 적어 주세요" aria-label="이름" autocomplete="off">
 <div class="row" id="oH"></div><div class="row" id="oL"></div>
@@ -69,5 +71,5 @@ textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 <div class="ov" id="jr" hidden><div class="card"><h2>쪽지 수첩</h2><p style="margin:0">장소를 누르면 화살표가 그곳을 가리킵니다.</p><p id="jq" style="margin:4px 0 0;color:var(--gold)"></p><div id="jl"></div><button class="big g" id="jx">닫기</button></div></div>
 <div class="ov" id="fin" hidden><div class="pp" id="fp"></div></div>
 <div class="ov" id="cert" hidden><div class="card" id="cb"></div></div>
-<script src="content.js?v=10"></script><script src="../defense/three.min.js"></script><script src="school.js?v=10"></script><script src="game.js?v=10"></script>
+<script src="content.js?v=11"></script><script src="../defense/three.min.js"></script><script src="school.js?v=11"></script><script src="game.js?v=11"></script>
 </body></html>

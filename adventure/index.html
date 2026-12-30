@@ -3,6 +3,10 @@
 <title>Mystery in 공산: The First Day of School</title>
 <meta name="description" content="공산중학교 신입생 학교 탐험 어드벤처">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+// 새 버전 확인: 기기에 저장된 예전 화면이면 최신 버전으로 한 번 다시 연다. 올릴 때 VER와 version.txt를 함께 올린다.
+const VER=22;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#10161f;--paper:#efe4c8;--blood:#8f1d1d;--line:#c9d3df;--gold:#f2c14e}
@@ -68,11 +72,12 @@ textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 <input id="nm" maxlength="10" placeholder="이름을 적어 주세요" aria-label="이름" autocomplete="off">
 <div class="row" id="oH"></div>
 <button class="big" id="bNew">교문으로 가기</button><button class="big g" id="bCon" hidden>이어서 하기</button>
-<p style="margin:14px 0 0;font-size:14px">이름은 이 기기에만 저장됩니다. 제작 Mr.KANG</p></div></div>
+<p style="margin:14px 0 0;font-size:14px">이름은 이 기기에만 저장됩니다. 제작 Mr.KANG · <span id="ver"></span></p></div></div>
 <div class="ov" id="mis" hidden><div class="card"><h2 id="mh"></h2><div id="mb"></div><p id="mm" role="status"></p></div></div>
 <div class="ov" id="jr" hidden><div class="card"><h2>쪽지 수첩</h2><p style="margin:0">장소를 누르면 화살표가 그곳을 가리킵니다.</p><p id="jq" style="margin:4px 0 0;color:var(--gold)"></p><div id="jl"></div><button class="big g" id="jx">닫기</button></div></div>
 <div class="ov" id="fin" hidden><div class="pp" id="fp"></div></div>
 <div class="ov" id="cert" hidden><div class="card" id="cb"></div></div>
+<script>document.getElementById('ver').textContent='버전 '+VER</script>
 <script src="content.js?v=21"></script><script src="../defense/three.min.js"></script><script src="school.js?v=18"></script>
 <script src="graphics/student.js?v=3"></script>
 <script src="graphics/garden.js?v=4"></script>

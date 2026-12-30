@@ -58,9 +58,9 @@ function sign(w,h,draw,px=64){const c=document.createElement('canvas');c.width=w
 
 function buildWorld(scene){
  const g=new Kit(); // 바닥
- g.add('disc','#d3e0ea',0,-.12,0,260,260,1,-Math.PI/2);
- g.box('#64806f',-66,-.5,-15,62,0,94);
- for(let x=-64;x<62;x+=4)g.box('#5b7666',x,0,-15,x+.12,.015,80);for(let z=-14;z<80;z+=4)g.box('#5b7666',-66,0,z,62,.015,z+.12);
+ g.add('disc','#AAB7A0',0,-.12,0,260,260,1,-Math.PI/2);
+ g.box('#78956B',-66,-.5,-15,62,0,94);
+ for(let x=-64;x<62;x+=4)g.box('#749167',x,0,-15,x+.12,.015,80);for(let z=-14;z<80;z+=4)g.box('#749167',-66,0,z,62,.015,z+.12);
  g.box('#5d6871',9,0,22,62,.03,94);for(let i=0;i<26;i++)for(let k=0;k<28;k++)if((i+k)%2)g.box('#6d7982',10+i*2,.03,23+k*2,11+i*2,.045,24+k*2);
  g.add('disc','#d9d5c8',-24,.05,36,29.6,22.6,1,-Math.PI/2);g.add('disc','#b8976c',-24,.07,36,29,22,1,-Math.PI/2);
  for(let i=0;i<70;i++){const a=rnd()*TAU,r=Math.sqrt(rnd())*.9;g.add('disc',['#c3a37a','#ab8a60','#dfd6c8'][i%3],-24+Math.cos(a)*r*27,.08+i*.0004,36+Math.sin(a)*r*20,1+rnd()*2.6,.5+rnd(),1,-Math.PI/2,0,0)}

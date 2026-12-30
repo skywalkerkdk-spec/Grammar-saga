@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 // 새 버전 확인: 기기에 저장된 예전 화면이면 최신 버전으로 한 번 다시 연다. 올릴 때 VER와 version.txt를 함께 올린다.
-const VER=26;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
+const VER=27;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -78,7 +78,7 @@ textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 <div class="ov" id="fin" hidden><div class="pp" id="fp"></div></div>
 <div class="ov" id="cert" hidden><div class="card" id="cb"></div></div>
 <script>document.getElementById('ver').textContent='버전 '+VER</script>
-<script src="content.js?v=26"></script><script src="../defense/three.min.js"></script><script src="school.js?v=25"></script>
+<script src="content.js?v=26"></script><script src="../defense/three.min.js"></script><script src="school.js?v=27"></script>
 <script src="graphics/student.js?v=3"></script>
 <script src="graphics/garden.js?v=4"></script>
 <script src="graphics/exterior.js?v=2"></script>

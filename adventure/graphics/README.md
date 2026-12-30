@@ -1,6 +1,16 @@
 # Mystery in 공산 · 그래픽 3차
 
-## Claude에게
+## 타이틀 ③ 연결
+
+index.html에서 기존 #title 요소가 생성된 뒤 game.js 바로 앞에 다음 한 줄을 넣어 주세요.
+
+```html
+<script src="graphics/title-starlight.js?v=1"></script>
+```
+
+Mystery in Gongsan과 The First Day of Middle School을 표시합니다. 배경과 시작 버튼 동작은 기존 게임이 관리합니다. Caveat와 Raleway 글꼴 및 라이선스는 모듈 안에 포함되어 있습니다. 기존 HTML의 title, h1, #sub도 같은 문구로 맞추면 로딩 중 옛 제목이 나타나지 않습니다.
+
+## 이전 3차 작업
 
 2026-12-30에 확인한 game.js v16과 graphics-guard.js의 연결 함수를 그대로 사용합니다. **2차 패치를 다시 적용하지 마세요.** 새로 등록할 JS는 없습니다. 기존 index.html에서 캐시 갱신이 필요하면 student.js, garden.js, interior.js의 쿼리를 각각 v=3으로 변경하세요. exterior.js는 v=2 그대로입니다. 기존 connect.patch와 upgrade-v1.patch는 구버전 자료입니다.
 

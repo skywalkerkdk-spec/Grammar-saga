@@ -56,7 +56,7 @@ for(const w of WALL.slice(wall0)){const x=(w[0]+w[2])/2,z=(w[1]+w[3])/2,k=(w[2]-
 {const m=window.AdventureGraphics?.exterior?.({out,ren}),P=m?.geometry?.attributes.position;if(P){for(let i=0;i<P.count;i++)if(P.getX(i)>2.8&&P.getZ(i)<.4)P.setY(i,P.getY(i)+UP);P.needsUpdate=true}}
 const DOORS=[{id:'m0',f:'main1',n:'본관 동편 입구',x:1.4,z:1,lx:3.4,o:[1.6,9.5],t:'오른쪽 문\n본관 동편으로'},{id:'w0',f:'west1',n:'본관 서편 입구',x:-1.4,z:1,lx:-3.4,o:[-1.6,9.5],t:'왼쪽 문\n본관 서편으로'},{id:'m1',f:'main1',n:'교무실 문',x:29.25,z:.5,o:[29.6,9.5]},{id:'m2',f:'main1',n:'본관 계단 문',x:34.5,z:.5,o:[35,9.5]},{id:'c0',f:'cafe',n:'급식실 입구',x:14.4,z:18,o:[8,18]},{id:'c1',f:'cafe',n:'급식실 출구',x:26.2,z:16.2,o:[32,16.2],out:1},{id:'s0',f:'south1',n:'남관 정문',x:24.5,z:37.5,o:[24.5,29.5]},{id:'h0',f:'hall',n:'팔공관 문',x:7.6,z:62.5,o:[7.6,53.5]}];
 // ---- 사람 ----
-const HAIRS=[{t:'짧은 머리'},{t:'단발머리',long:1},{t:'묶은 머리',tail:1}];
+const HAIRS=[{t:'짧은 머리'},{t:'단발머리',long:1},{t:'긴 머리',tail:1}];
 function person(L){const g=new T3.Group(),s=L.kid?.9:1,P=(f)=>{const k=new Kit();f(k);return k.mesh(L.black?mat.clone():mat)},skin=L.skin||'#f1c9a5';
  const body=P(k=>{k.add('cyl',L.top,0,1.02,0,.27,.62,.2);k.add('sph',L.top,0,1.3,0,.28,.14,.21);k.add('cyl',L.bottom,0,.7,0,.25,.14,.19);if(L.bag)k.box(L.bag,-.21,.78,-.4,.21,1.28,-.18)});
  const head=P(k=>{k.add('sph',skin,0,1.66,0,.29,.3,.28);if(!L.black){for(const x of[-.1,.1])k.add('sph','#22262c',x,1.65,.265,.034,.048,.02);k.box('#c4705e',-.045,1.535,.265,.045,1.55,.28)}
@@ -350,9 +350,11 @@ const close=()=>{$('jr').hidden=true;busy=false;hud()};$('jx').onclick=close;
 // ---- 시작 ----
 const pickRow=(id,label,arr,get,set)=>{const r=$(id);r.innerHTML='<label></label>';r.firstChild.textContent=label;const bs=arr.map((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{set(i);up()};r.append(b);return b});const up=()=>bs.forEach((b,i)=>b.setAttribute('aria-pressed',get()===i));up()};
 const old=store.get();
-let pre={hair:0};pickRow('oH','내 모습',HAIRS.map(h=>h.t),()=>pre.hair,i=>pre.hair=i);
+let pre={hair:null};pickRow('oH','내 캐릭터를 골라 주세요',HAIRS.map(h=>h.t),()=>pre.hair,i=>{pre.hair=i;$('oH').classList.remove('ask')});
+// 얼굴 그림을 보고 고른다
+[...$('oH').querySelectorAll('button')].forEach((b,i)=>{const m=new Image();m.src=`art/web/me-${HK[i]}.webp?v=${ARTV}`;m.alt='';m.onerror=()=>m.remove();b.prepend(m)});
 function begin(){eggs();audio();artAll();SC[here].scene.remove(me);me=createPlayer();$('title').hidden=true;$('play').hidden=false;out.add(me,arrow);slip.visible=slipB.visible=!S.gate;mood();if(S.done){for(const id in SC)SC[id].light?.forEach((l,i)=>l.intensity=[.9,.4][i]);const W=SC.main2.walls,i=W.indexOf(SC.main2.cen.lock);if(i>=0)W.splice(i,1);SC.main2.cen.door.visible=false;warmSong()}V.a=Math.PI;camSnap=true;busy=false;hud();if(ADMIN)$('adm').hidden=false}
-$('bNew').onclick=()=>{const n=$('nm').value.trim();if(!n){say1('이름을 먼저 적어 주세요.');$('nm').focus();return}S={name:n,hair:pre.hair,got:[],gate:false,done:false,line:'',first:{},tn:'',ts:''};document.activeElement?.blur();save();begin();talk(S.name,INTRO).then(()=>say1('왼쪽을 끌면 걷고, 오른쪽을 끌면 둘러봅니다. (컴퓨터: 방향키, E)',5000))};
+$('bNew').onclick=()=>{const n=$('nm').value.trim();if(!n){say1('이름을 먼저 적어 주세요.');$('nm').focus();return}if(pre.hair===null){say1('캐릭터를 골라 주세요.');$('oH').classList.add('ask');return}S={name:n,hair:pre.hair,got:[],gate:false,done:false,line:'',first:{},tn:'',ts:''};document.activeElement?.blur();save();begin();talk(S.name,INTRO).then(()=>say1('왼쪽을 끌면 걷고, 오른쪽을 끌면 둘러봅니다. (컴퓨터: 방향키, E)',5000))};
 if(old?.line&&!old.sent)sendLetter(old);
 if(old?.name){$('nm').value=old.name;$('bCon').hidden=false;$('bCon').textContent=`이어서 하기 (${old.name}, 쪽지 ${old.got.length}장)`;$('bCon').onclick=()=>{S={...S,...old};begin();if(S.gate){P.x=-45;P.z=8.5;P.a=Math.PI/2;V.a=P.a+Math.PI}}}
 $('aA').onclick=()=>{S.gate=true;slip.visible=slipB.visible=false;S.got=list().map(p=>p.id);save();hud();mood(true)};$('aH').onclick=()=>go('main2',SC.main2.cen['역사자료실'][2]-2,2.25,Math.PI/2);$('aN').onclick=()=>{const t=target();if(t)go(t.floor,t.xy[0]+(t.floor==='out'?-2:0),t.xy[1]+(t.floor==='out'?0:1.6),Math.PI)};

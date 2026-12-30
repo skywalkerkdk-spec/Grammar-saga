@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 // 새 버전 확인: 기기에 저장된 예전 화면이면 최신 버전으로 한 번 다시 연다. 올릴 때 VER와 version.txt를 함께 올린다.
-const VER=37;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
+const VER=38;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t);if(n>VER&&!location.search.includes('v='+n))location.replace(location.pathname+'?v='+n+location.hash)}).catch(()=>{});
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -38,6 +38,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #title h1{color:#fff;text-shadow:0 2px 18px #000}#title p{color:#d5dde6;margin:6px 0 16px}#title h1{margin:0}#title #sub{color:#ff6b5c;font:700 clamp(22px,5vw,34px)/1.2 'Gowun Batang',serif;margin:2px 0 12px;text-shadow:0 2px 12px #000}
 #tc{position:fixed;inset:0;z-index:6;display:grid;place-content:center;text-align:center;background:rgba(255,238,224,.94);color:#5a2f28;opacity:0;transition:opacity 1.2s}#tc.on{opacity:1}#tc b{font:700 clamp(34px,8vw,64px)/1.25 'Gowun Batang',serif}#tc span{font:20px/1.6 'Gowun Batang',serif}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0;align-items:center}.row button,.op button{min-height:48px;padding:6px 16px;border-radius:10px;background:#33475c}
+#title.c #oH{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#title.c #oH label{grid-column:1/-1;width:auto;font-size:17px;font-weight:700;color:#ffe597}
+#title.c #oH button{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 2px 7px;font-size:16px;font-weight:700;background:#24405f;border:3px solid transparent;border-radius:14px;overflow:hidden}#title.c #oH img{width:100%;max-width:116px;aspect-ratio:1;object-fit:contain;display:block;pointer-events:none}
+#title.c #oH button[aria-pressed=true]{background:#4a7fb8;color:#fff;border-color:#ffd23e;box-shadow:0 0 16px #ffd23e88}#title.c #oH button[aria-pressed=true]:after{content:"✓";position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;background:#ffd23e;color:#241a05;font:700 17px/24px sans-serif}
+#title.c #oH.ask button{border-color:#ff8a7a;animation:bk2 .5s 3}@keyframes bk2{50%{transform:translateY(-4px)}}
+@media(orientation:landscape) and (max-height:450px){#title.c #oH{gap:5px;margin:3px 0}#title.c #oH button{padding:0 2px 2px;font-size:13px}#title.c #oH img{max-width:58px}#title.c #oH label{font-size:13px}}
 .row button[aria-pressed=true]{background:#e9eef4;color:#10161f}.row label{width:100%;text-align:center;color:#d5dde6}
 input,textarea{background:#0d131b;border:1px solid #5b6b7d;border-radius:10px;min-height:50px;padding:0 14px;width:100%;font-size:19px;user-select:text;-webkit-user-select:text}
 .smap svg{display:block;width:100%;max-height:40vh;background:#2a3a34;border-radius:12px;margin:8px 0 0}.smap text{fill:#fff;font-weight:700;text-anchor:middle;font-family:'Noto Sans KR',sans-serif}
@@ -82,7 +87,7 @@ textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 <div class="ov" id="fin" hidden><div class="pp" id="fp"></div></div>
 <div class="ov" id="cert" hidden><div class="card" id="cb"></div></div>
 <script>document.getElementById('ver').textContent='버전 '+VER</script>
-<script src="content.js?v=37"></script><script src="../defense/three.min.js"></script><script src="school.js?v=34"></script>
+<script src="content.js?v=38"></script><script src="../defense/three.min.js"></script><script src="school.js?v=34"></script>
 <script src="graphics/student.js?v=4"></script>
 <script src="graphics/garden.js?v=5"></script>
 <script src="graphics/exterior.js?v=3"></script>
@@ -90,5 +95,5 @@ textarea{padding:10px 14px;resize:none;line-height:1.5;touch-action:pan-y}
 <script src="graphics/portraits.js?v=1"></script>
 <script src="graphics-guard.js?v=1"></script>
 <script src="graphics/title-starlight.js?v=1"></script>
-<script src="game.js?v=37"></script>
+<script src="game.js?v=38"></script>
 </body></html>

@@ -304,7 +304,7 @@ async function finale(){const s=SC.main2;if(!all()){await talk('역사자료실'
  busy=true;if(TR.ending){TR.ending.currentTime=0;TR.ending.loop=true;endSong=true}$('tcb').textContent='20년 뒤에서 온 편지';$('tc').hidden=false;await wait(60);$('tc').classList.add('on');[523,659,784,1047].forEach((f,k)=>beep(f,1.2,'sine',.08,0,.3+k*.22));await wait(4600);$('tc').classList.remove('on');await wait(1200);$('tc').hidden=true;busy=true;$('mis').hidden=false;if(!S.tn)await homeroom(false);await essay();save();$('mis').hidden=true;
  await talk('20년 뒤의 '+S.name,['그래, 바로 이 편지였어. 덕분에 여기까지 왔어.',...(z=>[`참, 학교생활 문제 ${z.all}문항 중 ${z.n}문항을 한 번에 맞혔더라. 그래서 준비한 너의 칭호는… 「${z.t[1]}」!`,z.t[2],...(z.spoon?[`황금 숟가락까지 다 찾았다고? 「${SPOON_TITLE}」도 네 거야.`]:[])])(quiz()),'입학 축하해, '+S.name+'. 20년 뒤에 만나자.']);certificate()}
 let turning=null;
-const quiz=()=>{const all=Object.values(EXAM).flat().length,n=Object.values(S.first||{}).filter(Boolean).length;return{all,n,t:TITLES.find(t=>n>=t[0]*all/12)||TITLES.at(-1),spoon:(S.egg||[]).length===3}};
+const quiz=()=>{const all=Object.values(EXAM).flat().length,n=Object.values(S.first||{}).filter(Boolean).length;return{all,n,t:TITLES.find(t=>n>=(t[0]<2?t[0]:Math.round(t[0]*all/12)))||TITLES.at(-1),spoon:(S.egg||[]).length===3}};
 // 엔딩을 본 기기에서만 나오는 추가 게임(디펜스) 메뉴. 새 탭으로 열어 인증서 화면이 사라지지 않게 한다
 const cleared=v=>{try{if(v)localStorage.setItem('gsadv-clear','1');return localStorage.getItem('gsadv-clear')==='1'}catch{return !!S.done}};
 const bonus=()=>{const a=document.createElement('a');a.className='bonus';a.href='../defense/';a.target='_blank';a.rel='noopener';a.innerHTML='<small>엔딩을 본 사람만! 추가 게임</small><b>공산중을 지켜라!</b>';return a};

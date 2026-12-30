@@ -72,7 +72,7 @@ function terrace(scene){const k=new Kit(),S=.5,V=(x,z)=>[x,groundH(x,z)+.055,z];
  // 난간
  for(const[a,b]of[[4,STEP.z0-.3],[STEP.z1+.3,26.2]]){k.box('#59656e',12.36,UP+.95,a,12.44,UP+1.02,b);for(let z=a;z<=b+.01;z+=(b-a)/Math.round((b-a)/1.5))k.add('cyl','#59656e',12.4,UP+.55,z,.035,.95,.035)}
  const m=k.mesh();m.receiveShadow=true;m.castShadow=true;scene.add(m);
- const sg=sign(5,.8,(g,w,h)=>{g.fillStyle='#1f3d5a';g.beginPath();g.roundRect(0,0,w,h,12);g.fill();g.fillStyle='#fff';g.font=`700 ${h*.42}px 'Noto Sans KR',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('본관 동편은 급식실 계단으로 ▶',w/2,h*.54)});sg.position.set(12.28,1.25,7.3);sg.rotation.y=-Math.PI/2;scene.add(sg)}
+ const sg=sign(5,.8,(g,w,h)=>{g.fillStyle='#1f3d5a';g.beginPath();g.roundRect(0,0,w,h,12);g.fill();g.fillStyle='#fff';g.font=`700 ${h*.42}px 'Noto Sans KR',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('교무실 문은 급식실 계단으로 ▶',w/2,h*.54)});sg.position.set(12.28,1.25,7.3);sg.rotation.y=-Math.PI/2;scene.add(sg)}
 
 function buildWorld(scene){
  const g=new Kit(); // 바닥

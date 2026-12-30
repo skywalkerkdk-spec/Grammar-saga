@@ -17,6 +17,7 @@ ball:{n:'축구공 발사기',c:'축구공',cost:170,dmg:42,rate:1.7,range:210},
 mic:{n:'훈화 말씀 마이크',c:'훈화 말씀',cost:180,dmg:0,rate:8,range:125},
 turtle:{n:'거북선 대포',c:'거북선',cost:220,dmg:135,rate:3.4,range:270,splash:30}};
 const BACKCD=6; // 단어 카드 BACK 대기 시간(초), 유닛마다 따로
+const SHELL=[1,1.8,3],RELOAD=[1,.8,.62]; // 거북선: 단계별 탄속 배율, 발사 간격 배율
 const CHAIN=[4,5,6],PULL=[5.5,7.5,9.5]; // 노트북 전기가 튀는 수, 지구본이 끌어당기는 거리
 const INK=[.35,.5,.7],GAYA=[.2,.28,.36],NAP=[1.6,2.2,2.8]; // 단계별 효과
 // 공격 종류: p 물리, m 마법, s 지원
@@ -39,7 +40,7 @@ gaya:['음악: 공격은 안 하지만, 사거리 안의 우리 유닛이 더 �
 compass:['수학: 같은 몬스터를 계속 공격할수록 점점 세집니다(최대 4배). 보스에게 강합니다.',2,5,2],
 ball:['체육: 일직선으로 날아가며 지나는 몬스터를 모두 맞힙니다. 사거리가 깁니다.',4,1,5],
 mic:['교장실: 8초마다 훈화 말씀으로 주변 몬스터를 모두 재웁니다. 피해는 없습니다.',0,1,2],
-turtle:['역사: 체력이 가장 많은 몬스터를 아주 멀리서 한 방에 크게 때립니다.',5,1,5]};
+turtle:['역사: 체력이 가장 많은 몬스터를 아주 멀리서 한 방에 크게 때립니다. 강화하면 탄속과 발사가 빨라집니다.',5,1,5]};
 const dots=n=>'●'.repeat(n)+'○'.repeat(5-n);
 let pick='chalk'; // 설치 전에 미리 보는 유닛
 const MULT=[1,1.75,3.1],UP=[.8,1.5];
@@ -108,8 +109,8 @@ function mk(k,o){const f=FOE[k],hp=f.hp*hpMul(G.wave)*(f.boss?.32+G.wave*.025:1)
 const brood=(e,k,n)=>{for(let i=0;i<n;i++)mk(k,{r:e.r,d:Math.max(0,e.d-1.2*i-.5),off:(Math.random()-.5)*2.6})};
 function hurt(e,n,k){if(e.hp<=0)return;const ty=k&&TOW[k].ty,df=ty?e.def[ty]||0:0;n*=1-df;if(df>.4&&T-(e.bt||-9)>1.6&&Math.random()<.5){e.bt=T;word(e,'막음','#c9d3da')}if(e.ink>0)n*=1+e.inkP;e.hp-=n;e.hit=.1;e.lh=e.age;if(e.hp<=0&&e.k==='zombie'&&!e.rev){e.rev=1;e.hp=e.max*.5;e.nap=1;e.dotT=0;word(e,'부활!','#8fe06a');return}if(e.hp<=0){if(e.k==='eraser')brood(e,'mini',2);const f=FOE[e.k],[x,y]=pos(e);G.gold+=f.g;G.kills++;G.fx.push({t:.8,m:.8,x,y,k:'txt',s:'+'+f.g});for(let i=0;i<(f.boss?30:8);i++)G.fx.push({t:.5,m:.5,x,y,h:1.5,k:'bit',vx:(Math.random()-.5)*13,vy:(Math.random()-.5)*13,vh:5+Math.random()*7,c:['#fff','#ffd23e','#dc402a'][i%3]});pew(300,.12,'triangle',.07,90);hud()}}
 const pos=e=>{const p=at(ROUTES[e.r],e.d);const o=e.off*slim(p[0],p[1]);return[p[0]+Math.cos(p[2])*o,p[1]-Math.sin(p[2])*o,p[2]]},left=e=>ROUTES[e.r].len-e.d;
-const stat=t=>{const b=TOW[t.k];return{dmg:b.dmg*MULT[t.lv-1],range:b.range*(1+.1*(t.lv-1))*HIGH[SLOTS[t.s][5]-1],rate:b.rate*(1-.08*(t.lv-1))}};
-const power=(t,lv=t.lv)=>t.k==='gaya'?`우리 유닛 속도 +${Math.round(100/(1-GAYA[lv-1])-100)}%`:t.k==='mic'?`${NAP[lv-1]}초 재우기`:`공격력 ${Math.round(TOW[t.k].dmg*MULT[lv-1])}`+(t.k==='code'?`, ${CHAIN[lv-1]}마리까지 튐`:'')+(t.k==='brush'?`, 추가 피해 +${INK[lv-1]*100}%`:'');
+const stat=t=>{const b=TOW[t.k];return{dmg:b.dmg*MULT[t.lv-1],range:b.range*(1+.1*(t.lv-1))*HIGH[SLOTS[t.s][5]-1],rate:b.rate*(t.k==='turtle'?RELOAD[t.lv-1]:1-.08*(t.lv-1))}};
+const power=(t,lv=t.lv)=>t.k==='gaya'?`우리 유닛 속도 +${Math.round(100/(1-GAYA[lv-1])-100)}%`:t.k==='mic'?`${NAP[lv-1]}초 재우기`:`공격력 ${Math.round(TOW[t.k].dmg*MULT[lv-1])}`+(t.k==='turtle'?`, 탄속 ${SHELL[lv-1]}배, ${(TOW.turtle.rate*RELOAD[lv-1]).toFixed(1)}초마다 발사`:'')+(t.k==='code'?`, ${CHAIN[lv-1]}마리까지 튐`:'')+(t.k==='brush'?`, 추가 피해 +${INK[lv-1]*100}%`:'');
 const cheer=t=>{let b=0;const[x,y]=SLOTS[t.s];for(const g of G.tw)if(g.k==='gaya'&&g!==t&&Math.hypot(SLOTS[g.s][0]-x,SLOTS[g.s][1]-y)<stat(g).range)b=Math.max(b,GAYA[g.lv-1]);return b};
 const word=(e,s,c)=>{const[x,y]=pos(e);G.fx.push({t:.9,m:.9,x,y,k:'txt',s,c})};
 function fire(t,e){const s=stat(t),b=TOW[t.k],[x,y]=SLOTS[t.s],[ex,ey]=pos(e);t.kick=1;t.face=Math.atan2(ex-x,ey-y);
@@ -118,7 +119,7 @@ function fire(t,e){const s=stat(t),b=TOW[t.k],[x,y]=SLOTS[t.s],[ex,ey]=pos(e);t.
  if(t.k==='code'){const pts=[[x,y,SLOTS[t.s][2]+3]],done=new Set;let c=e,dm=s.dmg;for(let i=0;i<CHAIN[t.lv-1]&&c;i++){done.add(c);const p=pos(c);pts.push([p[0],p[1],groundH(p[0],p[1])+1.4]);hurt(c,dm,'code');dm*=.88;let b=null,bd=6;for(const f of G.foes)if(f.hp>0&&!done.has(f)){const q=pos(f),d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;b=f}}c=b}G.fx.push({t:.22,m:.22,x:0,y:0,k:'bolt',pts});sfx('code');return}
  if(t.k==='compass'){if(t.foc===e)t.n=Math.min(25,(t.n||0)+1);else{t.foc=e;t.n=0}s.dmg*=1+t.n*.12}
  if(t.k==='ball'){const a=Math.atan2(ey-y,ex-x);G.shots.push({k:'ball',x,y,h0:SLOTS[t.s][2]+2.2,l0:s.range*1.35/430*U,vx:Math.cos(a)*430/U,vy:Math.sin(a)*430/U,life:s.range*1.35/430*U,dmg:s.dmg,hit:new Set});pew(180,.1,'square',.05,90);return}
- G.shots.push({src:t,k:t.k,x,y,h0:SLOTS[t.s][2]+3,e,tx:ex,ty:ey,d0:Math.hypot(ex-x,ey-y),sp:({chalk:520,compass:760,card:420,turtle:420}[t.k]||330)/U,dmg:s.dmg,lv:t.lv,splash:b.splash});pew(t.k==='chalk'?900:t.k==='snow'?1200:240,.05,'square',.02)}
+ G.shots.push({src:t,k:t.k,x,y,h0:SLOTS[t.s][2]+3,e,tx:ex,ty:ey,d0:Math.hypot(ex-x,ey-y),sp:({chalk:520,compass:760,card:420,turtle:480*SHELL[t.lv-1]}[t.k]||330)/U,dmg:s.dmg,lv:t.lv,splash:b.splash});pew(t.k==='chalk'?900:t.k==='snow'?1200:240,.05,'square',.02)}
 function step(dt){if(!G||G.over)return;
  for(const k in G.cd)G.cd[k]=Math.max(0,G.cd[k]-dt);G.freeze=Math.max(0,G.freeze-dt);
  if(G.on){G.tm+=dt;while(G.queue.length&&G.queue[0][0]<=G.tm)mk(G.queue.shift()[1])}

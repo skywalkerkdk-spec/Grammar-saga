@@ -231,7 +231,11 @@ const faceOf=w=>w==='???'?'shadow':w===S.name?'me-'+HK[S.hair]:w==='20년 뒤의
 // ---- 대화 ----
 let nextFn=null;
 $('dlg').onclick=e=>{if(!$('cho').children.length&&nextFn)nextFn()};
-async function talk(who,lines,ch,face){busy=true;$('act').hidden=true;$('dlg').hidden=false;$('dW').textContent=who;{if(face)art(face);const a=ART[face]||ART[faceOf(who)];$('dI').hidden=!a;$('dlg').classList.toggle('pic',!!a);if(a)$('dI').src=a.src}let r;for(let i=0;i<lines.length;i++){const s=lines[i],last=i===lines.length-1&&ch;$('cho').textContent='';$('dN').hidden=!!last;let skip=false,n=0;nextFn=()=>{skip=true};while(n<s.length&&!skip){n+=1;$('dT').textContent=s.slice(0,n);if(n%3===1)beep(who==='???'?85:300+(who.length*37)%160,.05,'triangle',.03);await wait(26)}$('dT').textContent=s;
+// 대화가 이어지는 동안 그림이 오르내리지 않게, 가장 긴 대사에 맞춰 대화창 높이를 고정한다
+function fitDlg(lines,ch){const d=$('dlg'),t=$('dT'),c=$('cho'),keep=t.textContent;d.style.minHeight='';c.textContent='';let h=0;lines.forEach((s,i)=>{t.textContent=s;if(ch&&i===lines.length-1)ch.forEach(q=>{const b=document.createElement('button');b.textContent=q;c.append(b)});h=Math.max(h,d.offsetHeight)});c.textContent='';t.textContent=keep;d.style.minHeight=Math.min(h,innerHeight*.8)+'px'}
+addEventListener('resize',()=>{$('dlg').style.minHeight=''});
+async function talk(who,lines,ch,face){busy=true;$('act').hidden=true;$('dlg').hidden=false;$('dW').textContent=who;{if(face)art(face);const a=ART[face]||ART[faceOf(who)];$('dI').hidden=!a;$('dlg').classList.toggle('pic',!!a);if(a)$('dI').src=a.src}fitDlg(lines,ch);let r;for(let i=0;i<lines.length;i++){const s=lines[i],last=i===lines.length-1&&ch;$('cho').textContent='';$('dN').hidden=!!last;nextFn=null;$('dT').textContent=s;beep(who==='???'?85:300+(who.length*37)%160,.05,'triangle',.03);await wait(220); // 연달아 눌러 대사를 건너뛰지 않게 잠깐 기다린다
+
   if(last)r=await new Promise(ok=>ch.forEach((c,j)=>{const b=document.createElement('button');b.textContent=c;b.onclick=e=>{e.stopPropagation();$('cho').textContent='';ok(j)};$('cho').append(b)}));else await new Promise(ok=>nextFn=ok)}
  nextFn=null;$('dlg').hidden=true;busy=false;return r}
 const paper=(t,btn='주머니에 넣는다')=>new Promise(ok=>{busy=true;$('mis').hidden=false;$('mh').textContent='찢어진 쪽지';$('mm').textContent='';$('mb').innerHTML='<div class="note s"></div><button class="big"></button>';$('mb').firstChild.textContent=t;const b=$('mb').lastChild;b.textContent=btn;b.onclick=()=>{$('mis').hidden=true;busy=false;ok()};scare()});
